@@ -5033,11 +5033,6 @@ function PlayPageContent() {
                             <p className="text-sm font-bold">
                               {isMultiSelectAnatomy ? 'Select all that apply' : 'Choose one answer'}
                             </p>
-                            {isMultiSelectAnatomy && (
-                              <p className="mt-1 text-xs leading-5">
-                                More than one answer is correct. Select every correct option, then submit.
-                              </p>
-                            )}
                           </div>
                         )}
                         <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="Answer choices" aria-describedby={!roundComplete ? 'quiz-selection-instructions' : undefined}>
@@ -5102,13 +5097,6 @@ function PlayPageContent() {
                         </div>
                         {!roundComplete && (
                           <div className="mt-3 flex flex-col items-center gap-2">
-                            {isMultiSelectAnatomy && (
-                              <p className="text-xs text-[#53645a]" role="status" aria-live="polite" aria-atomic="true">
-                                {selectedAnatomyLetters.length === 0
-                                  ? 'No answers selected'
-                                  : `${selectedAnatomyLetters.length} ${selectedAnatomyLetters.length === 1 ? 'answer' : 'answers'} selected`}
-                              </p>
-                            )}
                             <button
                               type="button"
                               disabled={selectedAnatomyLetters.length === 0}

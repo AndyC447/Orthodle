@@ -54,7 +54,7 @@ test('selected styling excludes submitted choices and does not mask correct or i
   assert.ok(rule(selected).selector.includes(':not(:disabled)'))
 })
 
-test('a checkmark makes selection visible without relying on color, while regular theme stays unchanged', () => {
+test('both themes show a persistent selection border and checkmark without relying on focus', () => {
   assert.equal(value(`${scope} .orthodle-anatomy-choice-check`, 'display'), 'block')
   assert.equal(value(`${scope} .orthodle-anatomy-choice-check`, 'opacity'), '0')
   assert.equal(value(`${choice}[aria-pressed="true"] .orthodle-anatomy-choice-check`, 'opacity'), '1')
@@ -62,5 +62,15 @@ test('a checkmark makes selection visible without relying on color, while regula
   assert.match(player, /aria-pressed=\{isChosenChoice\}/)
   assert.match(player, /<Check className="orthodle-anatomy-choice-check[^\n]*aria-hidden="true"/)
   const regular = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
-  assert.match(regular, /\.orthodle-anatomy-choice-check \{ display: none; \}/)
+  assert.match(regular, /\.orthodle-anatomy-choice-check \{ display: block; opacity: 0; \}/)
+  assert.match(regular, /\.orthodle-anatomy-choice\[aria-pressed="true"\] \.orthodle-anatomy-choice-check \{ opacity: 1; \}/)
+  assert.match(regular, /\.orthodle-anatomy-choice\[aria-pressed="true"\]:not\(:disabled\) \{\s*border-color: var\(--green\) !important;\s*box-shadow: inset 0 0 0 1px var\(--green\) !important;/)
+  assert.match(value(selected, 'box-shadow'), /0 0 0 1px var\(--arcade-mint\)/)
+})
+
+test('quiz instructions stay concise without a duplicate explanation or selection counter', () => {
+  const player = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8')
+  assert.match(player, /'Select all that apply' : 'Choose one answer'/)
+  assert.doesNotMatch(player, /More than one answer is correct|No answers selected|selectedAnatomyLetters.length\}.*'answers'.*selected/)
+  assert.match(player, /disabled=\{selectedAnatomyLetters.length === 0\}/)
 })
