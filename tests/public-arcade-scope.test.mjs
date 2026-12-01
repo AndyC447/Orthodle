@@ -26,6 +26,17 @@ test('public ERAS uses the arcade theme scope', () => {
   const main = html.match(/<main[^>]*>/)[0]
   assert.match(main, /data-arcade-surface=""/)
   assert.match(main, /bone-arcade/)
+  assert.doesNotMatch(html, /Refresh activity/)
+})
+
+test('public ERAS shares the Daily Case content width and mobile gutters', () => {
+  const html = renderToStaticMarkup(createElement(exports.PublicImpactPage))
+  const shell = html.match(/<section[^>]*class="orthodle-eras-page[^"]*"[^>]*>/)?.[0]
+  assert.ok(shell)
+  assert.match(shell, /mx-auto w-full max-w-\[700px\] px-4 pt-0 pb-3 sm:px-0 sm:pb-8/)
+  assert.doesNotMatch(html, /max-w-6xl|lg:grid-cols-|lg:border-l|lg:pl-8/)
+  const player = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8')
+  assert.match(player, /mx-auto w-full max-w-\[700px\] px-4 pt-0 pb-3 sm:px-0 sm:pb-8/)
 })
 
 test('admin ERAS editor retains the original design with Arcade mode enabled globally', () => {
@@ -33,4 +44,7 @@ test('admin ERAS editor retains the original design with Arcade mode enabled glo
   const main = html.match(/<main[^>]*>/)[0]
   assert.doesNotMatch(main, /data-arcade-surface|bone-arcade/)
   assert.match(html, /Back to admin/)
+  assert.match(html, /max-w-6xl/)
+  assert.match(html, /lg:grid-cols-/)
+  assert.match(html, /Refresh activity/)
 })

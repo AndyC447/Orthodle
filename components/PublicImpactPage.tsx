@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { RefreshCw } from 'lucide-react'
 import type { ExampleSnapshot } from '@/lib/impact-examples'
 import { ImpactExamples } from '@/components/ImpactExamples'
 import { useImpactStats, type ImpactStats } from '@/hooks/useImpactStats'
@@ -43,16 +44,32 @@ function readCachedTopCities() {
 
 export function PublicImpactPage({ adminMode = false, initialExamples = null }: { adminMode?: boolean; initialExamples?: ExampleSnapshot | null }) {
   const isPreview = useSectionPreview()
-  const { metrics: loadedMetrics, loading, error: statsError } = useImpactStats(!isPreview)
+  const { metrics: loadedMetrics, loading, error: statsError, refreshing, refresh } = useImpactStats(!isPreview)
   const metrics = loadedMetrics || EMPTY_IMPACT_STATS
   const [cachedTopCities, setCachedTopCities] = useState<string[]>([])
   const [aboutText, setAboutText] = useState(DEFAULT_ABOUT_TEXT)
   const [aboutDraft, setAboutDraft] = useState(DEFAULT_ABOUT_TEXT)
   const [aboutStatus, setAboutStatus] = useState('')
+  const [canRefresh, setCanRefresh] = useState(false)
+  const [refreshStatus, setRefreshStatus] = useState('')
 
   useEffect(() => {
     setCachedTopCities(readCachedTopCities())
+    try {
+      setCanRefresh(Boolean(window.sessionStorage.getItem('orthodle_admin_password')))
+    } catch { /* Public visitors never need admin controls. */ }
   }, [])
+
+  async function refreshActivity() {
+    setRefreshStatus('')
+    try {
+      const password = window.sessionStorage.getItem('orthodle_admin_password') || ''
+      await refresh(password)
+      setRefreshStatus('Users, learner guesses, and archive plays updated.')
+    } catch (error) {
+      setRefreshStatus(error instanceof Error ? error.message : 'Could not refresh the snapshot.')
+    }
+  }
 
   useEffect(() => {
     if (!adminMode || typeof window === 'undefined') return
@@ -123,7 +140,9 @@ export function PublicImpactPage({ adminMode = false, initialExamples = null }: 
       {!adminMode && !isPreview && <SectionNavigation active="/impact" />}
       <SectionSwipeContent path="/impact" enabled={!adminMode}>
 
-      <section className="public-page-shell mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <section className={adminMode
+        ? 'public-page-shell mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8'
+        : 'orthodle-eras-page mx-auto w-full max-w-[700px] px-4 pt-0 pb-3 sm:px-0 sm:pb-8'}>
         {adminMode ? (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <Link
@@ -138,17 +157,17 @@ export function PublicImpactPage({ adminMode = false, initialExamples = null }: 
           </div>
         ) : null}
 
-        <div className={adminMode ? 'rounded-[28px] border border-[#e7e1d6] bg-white px-3 py-4 shadow-[0_14px_34px_rgba(16,32,24,0.06)] sm:px-7 sm:py-7' : 'py-1 sm:py-3'}>
-          <div className={`grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start ${adminMode ? 'gap-4 sm:gap-6' : 'gap-8 sm:gap-10'}`}>
-            <div>
-              <div className="max-w-2xl space-y-3">
+        <div className={adminMode ? 'rounded-[28px] border border-[#e7e1d6] bg-white px-3 py-4 shadow-[0_14px_34px_rgba(16,32,24,0.06)] sm:px-7 sm:py-7' : ''}>
+          <div className={adminMode ? 'grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start' : 'grid min-w-0 gap-6'}>
+            <div className="min-w-0">
+              <div className={adminMode ? 'max-w-2xl space-y-3' : 'space-y-3'}>
                 {aboutText.split(/\n{2,}/).map(paragraph => (
                   <p key={paragraph} className="public-body text-[15px] leading-7 text-[#4f5e55] sm:text-[16px]">
                     {paragraph}
                   </p>
                 ))}
               </div>
-              <div className={adminMode ? 'public-card public-section mt-5 max-w-2xl rounded-[18px] border border-[#dce8e1] bg-[#f7fbf8] px-4 py-3 lg:mt-12' : 'mt-6 max-w-2xl border-t border-[#dce8e1] pt-4 lg:mt-8'}>
+              <div className={adminMode ? 'public-card public-section mt-5 max-w-2xl rounded-[18px] border border-[#dce8e1] bg-[#f7fbf8] px-4 py-3 lg:mt-12' : 'mt-5 border-t border-[#dce8e1] pt-4'}>
                 <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#1f6448]">
                   Contact
                 </div>
@@ -202,10 +221,25 @@ export function PublicImpactPage({ adminMode = false, initialExamples = null }: 
               ) : null}
             </div>
 
-            <div className={adminMode ? 'public-card rounded-[22px] border border-[#dce8e1] bg-[#f7fbf8] p-4' : 'border-t border-[#dce8e1] pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0'}>
-              <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#637268]">
-                Live snapshot
+            <div className={adminMode ? 'public-card rounded-[22px] border border-[#dce8e1] bg-[#f7fbf8] p-4' : 'min-w-0 border-t border-[#dce8e1] pt-4'}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#637268]">
+                  Live snapshot
+                </div>
+                {(canRefresh || adminMode) && !isPreview && (
+                  <button
+                    type="button"
+                    disabled={refreshing}
+                    onClick={() => void refreshActivity()}
+                    title="Update users, learner guesses, and archive plays. Cases and countries refresh daily."
+                    className="flex min-h-11 items-center gap-1.5 px-1 text-xs font-semibold text-[#1f6448] disabled:opacity-50"
+                  >
+                    <RefreshCw size={13} aria-hidden="true" />
+                    {refreshing ? 'Refreshing…' : 'Refresh activity'}
+                  </button>
+                )}
               </div>
+              {refreshStatus && <p role="status" className="mt-1 text-xs text-[#637268]">{refreshStatus}</p>}
               <div className={adminMode ? 'mt-3 grid grid-cols-2 gap-2' : 'mt-5 grid grid-cols-2 gap-x-6 gap-y-7'}>
                 {statCards.map(card => (
                   <div

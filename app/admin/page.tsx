@@ -8,7 +8,7 @@ import { CASE_CATEGORIES, normalizeCaseCategory } from '@/lib/case-category'
 import { normalizeQuestionType, withQuestionType, type QuestionType } from '@/lib/question-type'
 import { getCaseQuestionType, isChoiceQuestionCase, validateChoiceQuestion } from '@/lib/anatomy-quiz'
 import { normalizeAnswerSpecificity, type AnswerSpecificity } from '@/lib/answer-specificity'
-import { countArchivePlays, isArchiveGuess } from '@/lib/audience-stats'
+import type { AdminAnalyticsSummary } from '@/lib/analytics-snapshot'
 
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import Link from 'next/link'
@@ -31,7 +31,6 @@ import {
   parseChoiceLetterList,
 } from '@/lib/anatomy-quiz'
 import { supabase } from '@/lib/supabase'
-import { fetchExcludedStatsSessionIds, filterExcludedSessionRows } from '@/lib/stats-exclusions'
 import {
   getCaseBackupsForSlot,
   saveCaseBackup,
@@ -112,89 +111,6 @@ type SubmissionRow = {
   learning_image_credit_2: string | null
   learning_image_caption_2: string | null
   created_at: string
-}
-
-type AnalyticsRow = {
-  date: string
-  visits: number
-  guesses: number
-  correct_guesses: number
-  unique_sessions: number
-  new_sessions: number
-  returning_sessions: number
-}
-
-type VisitAnalyticsRow = {
-  session_id: string
-  created_at: string
-  browser_timezone: string | null
-  browser_locale: string | null
-  browser_theme: 'light' | 'dark' | null
-  geo_country: string | null
-  geo_region: string | null
-  geo_city: string | null
-  geo_timezone: string | null
-}
-
-type GuessAnalyticsRow = {
-  session_id: string
-  is_correct: boolean
-  created_at: string
-  case_id: string | null
-  cases: {
-    level: Level
-    case_date: string
-    answer: string
-    category: string | null
-  } | null
-}
-
-type AnalyticsSummary = {
-  totalVisits: number
-  totalUniqueUsers: number
-  cumulativeDailyUsers: number
-  totalGuesses: number
-  archivePlays: number
-  totalCorrectGuesses: number
-  guessAccuracy: number
-  averageGuessesPerUser: number
-  darkModeUsers: number
-  themeTrackedUsers: number
-  darkModeRate: number
-  todayUsers: number
-  todayNewUsers: number
-  todayReturningUsers: number
-  todayGuesses: number
-  todayCorrectGuesses: number
-  todayCaseUsers: number
-  todayCaseGuesses: number
-  todayCaseCorrectGuesses: number
-  todayArchiveUsers: number
-  todayArchiveGuesses: number
-  todayArchiveCorrectGuesses: number
-}
-
-type LevelAnalytics = {
-  level: Level
-  users: number
-  guesses: number
-  correctGuesses: number
-}
-
-type CasePerformance = {
-  caseId: string
-  answer: string
-  category: string
-  level: Level
-  caseDate: string
-  guesses: number
-  correctGuesses: number
-  players: number
-}
-
-type AudienceSummary = {
-  topRegions: Array<{ label: string; count: number }>
-  topTimezones: Array<{ label: string; count: number }>
 }
 
 type DiagnosisChoiceLite = {
@@ -450,12 +366,6 @@ function getWeekStartISO(dateText: string) {
   return baseDate.toISOString().slice(0, 10)
 }
 
-function timestampToLocalISO(timestamp: string) {
-  const date = new Date(timestamp)
-  const timezoneOffsetMs = date.getTimezoneOffset() * 60 * 1000
-  return new Date(date.getTime() - timezoneOffsetMs).toISOString().slice(0, 10)
-}
-
 function extractFirstMarkdownLink(text: string | null | undefined) {
   if (!text) return null
   const match = text.match(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/i)
@@ -654,8 +564,7 @@ function renderRichTextWithBreaks(text: string, keyPrefix = 'inline-breaks') {
   return nodes
 }
 
-const ANALYTICS_PAGE_SIZE = 1000
-const ADMIN_ANALYTICS_CACHE_KEY = 'orthodle_admin_analytics_cache_v1'
+const ADMIN_ANALYTICS_CACHE_KEY = 'orthodle_admin_analytics_cache_v2'
 const ADMIN_ANALYTICS_CACHE_TTL_MS = 12 * 60 * 60_000
 const EMAIL_REMINDERS_SEEN_AT_KEY = 'orthodle_seen_email_reminders_at'
 const CALENDAR_WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -720,14 +629,8 @@ export default function AdminPage() {
   const [gptDraftProvenance, setGptDraftProvenance] = useState<DraftProvenance | null>(null)
   const [slotBackups, setSlotBackups] = useState<CaseBackupEntry[]>([])
   const [cases, setCases] = useState<CaseRow[]>([])
-  const [analytics, setAnalytics] = useState<AnalyticsRow[]>([])
-  const [analyticsSummary, setAnalyticsSummary] = useState<AnalyticsSummary | null>(null)
-  const [levelAnalytics, setLevelAnalytics] = useState<LevelAnalytics[]>([])
-  const [casePerformance, setCasePerformance] = useState<CasePerformance[]>([])
-  const [audienceSummary, setAudienceSummary] = useState<AudienceSummary>({
-    topRegions: [],
-    topTimezones: [],
-  })
+  const [analyticsSummary, setAnalyticsSummary] = useState<AdminAnalyticsSummary | null>(null)
+  const [analyticsError, setAnalyticsError] = useState('')
   const [diagnosisChoices, setDiagnosisChoices] = useState<DiagnosisChoiceLite[]>([])
 
   const [overviewCaseQuickStats, setOverviewCaseQuickStats] = useState<Record<string, AdminCaseSnapshot>>({})
@@ -761,7 +664,7 @@ export default function AdminPage() {
   const [showComposer, setShowComposer] = useState(true)
 
   const [showAnalytics, setShowAnalytics] = useState(false)
-  const { metrics: audienceMetrics, loading: audienceLoading, error: audienceError } = useImpactStats(isUnlocked && showAnalytics)
+  const { metrics: audienceMetrics, error: audienceError } = useImpactStats(isUnlocked && showAnalytics)
 
   const [browseDate, setBrowseDate] = useState('')
   const [overviewDate, setOverviewDate] = useState(shiftISODate(today, 1))
@@ -986,33 +889,21 @@ export default function AdminPage() {
 
       const parsed = JSON.parse(rawCache) as {
         savedAt: number
-        analytics: AnalyticsRow[]
-        analyticsSummary: AnalyticsSummary | null
-        levelAnalytics: LevelAnalytics[]
-        casePerformance: CasePerformance[]
-        audienceSummary: AudienceSummary
+        day: string
+        analyticsSummary: AdminAnalyticsSummary | null
       }
 
-      if (!parsed?.savedAt || Date.now() - parsed.savedAt > ADMIN_ANALYTICS_CACHE_TTL_MS) {
+      if (!parsed?.savedAt || parsed.day !== today || Date.now() - parsed.savedAt > ADMIN_ANALYTICS_CACHE_TTL_MS) {
         window.sessionStorage.removeItem(ADMIN_ANALYTICS_CACHE_KEY)
         return
       }
 
-      setAnalytics(parsed.analytics || [])
       setAnalyticsSummary(parsed.analyticsSummary || null)
-      setLevelAnalytics(parsed.levelAnalytics || [])
-      setCasePerformance(parsed.casePerformance || [])
-      setAudienceSummary(
-        parsed.audienceSummary || {
-          topRegions: [],
-          topTimezones: [],
-        }
-      )
       setAnalyticsLoaded(Boolean(parsed.analyticsSummary))
     } catch {
       window.sessionStorage.removeItem(ADMIN_ANALYTICS_CACHE_KEY)
     }
-  }, [isUnlocked])
+  }, [isUnlocked, today])
 
   useEffect(() => {
     if (!isUnlocked) return
@@ -2284,341 +2175,34 @@ export default function AdminPage() {
   }
 
   async function loadAnalytics() {
+    if (analyticsLoading) return
     setAnalyticsLoading(true)
-    const excludedSessionIdSet = new Set(await fetchExcludedStatsSessionIds())
-    const visitPages: VisitAnalyticsRow[] = []
-    let visitOffset = 0
-
-    while (true) {
-      const { data, error } = await supabase
-        .from('visits')
-        .select('session_id, created_at, browser_timezone, browser_locale, browser_theme, geo_country, geo_region, geo_city, geo_timezone')
-        .range(visitOffset, visitOffset + ANALYTICS_PAGE_SIZE - 1)
-
-      if (error) {
-        setStatus(`Failed to load visits: ${error.message}`)
-        setAnalyticsLoading(false)
-        return
-      }
-
-      if (!data || data.length === 0) break
-
-      visitPages.push(...(data as VisitAnalyticsRow[]))
-
-      if (data.length < ANALYTICS_PAGE_SIZE) break
-      visitOffset += ANALYTICS_PAGE_SIZE
-    }
-
-    const guessPages: GuessAnalyticsRow[] = []
-    let guessOffset = 0
-
-    while (true) {
-      const { data, error } = await supabase
-        .from('guesses')
-        .select('session_id, is_correct, created_at, case_id, cases(level, case_date, answer, category)')
-        .range(guessOffset, guessOffset + ANALYTICS_PAGE_SIZE - 1)
-
-      if (error) {
-        setStatus(`Failed to load guesses: ${error.message}`)
-        setAnalyticsLoading(false)
-        return
-      }
-
-      if (!data || data.length === 0) break
-
-      guessPages.push(...(data as unknown as GuessAnalyticsRow[]))
-
-      if (data.length < ANALYTICS_PAGE_SIZE) break
-      guessOffset += ANALYTICS_PAGE_SIZE
-    }
-
-    const visits = filterExcludedSessionRows(visitPages, excludedSessionIdSet)
-    const guesses = filterExcludedSessionRows(guessPages, excludedSessionIdSet)
-
-    const byDate: Record<string, AnalyticsRow> = {}
-    const sessionsByDate: Record<string, Set<string>> = {}
-
-    for (const visit of visits) {
-      const date = timestampToLocalISO(visit.created_at)
-
-      if (!byDate[date]) {
-        byDate[date] = {
-          date,
-          visits: 0,
-          guesses: 0,
-          correct_guesses: 0,
-          unique_sessions: 0,
-          new_sessions: 0,
-          returning_sessions: 0,
-        }
-      }
-
-      byDate[date].visits += 1
-
-      if (!sessionsByDate[date]) sessionsByDate[date] = new Set()
-      sessionsByDate[date].add(visit.session_id)
-    }
-
-    for (const guess of guesses) {
-      const date = timestampToLocalISO(guess.created_at)
-
-      if (!byDate[date]) {
-        byDate[date] = {
-          date,
-          visits: 0,
-          guesses: 0,
-          correct_guesses: 0,
-          unique_sessions: 0,
-          new_sessions: 0,
-          returning_sessions: 0,
-        }
-      }
-
-      byDate[date].guesses += 1
-      if (guess.is_correct) byDate[date].correct_guesses += 1
-
-      if (!sessionsByDate[date]) sessionsByDate[date] = new Set()
-      sessionsByDate[date].add(guess.session_id)
-    }
-
-    for (const date of Object.keys(byDate)) {
-      byDate[date].unique_sessions = sessionsByDate[date]?.size || 0
-    }
-
-    const firstSeenBySession = new Map<string, string>()
-    for (const [date, sessions] of Object.entries(sessionsByDate).sort((a, b) =>
-      a[0].localeCompare(b[0])
-    )) {
-      for (const sessionId of sessions) {
-        if (!firstSeenBySession.has(sessionId)) {
-          firstSeenBySession.set(sessionId, date)
-        }
-      }
-    }
-
-    for (const [date, sessions] of Object.entries(sessionsByDate)) {
-      let newSessions = 0
-      let returningSessions = 0
-
-      for (const sessionId of sessions) {
-        if (firstSeenBySession.get(sessionId) === date) {
-          newSessions += 1
-        } else {
-          returningSessions += 1
-        }
-      }
-
-      if (byDate[date]) {
-        byDate[date].new_sessions = newSessions
-        byDate[date].returning_sessions = returningSessions
-      }
-    }
-
-    const allSessions = new Set<string>()
-    const levelSessions: Record<Level, Set<string>> = {
-      med_student: new Set(),
-      resident: new Set(),
-      attending: new Set(),
-    }
-    const levelTotals: Record<Level, LevelAnalytics> = {
-      med_student: { level: 'med_student', users: 0, guesses: 0, correctGuesses: 0 },
-      resident: { level: 'resident', users: 0, guesses: 0, correctGuesses: 0 },
-      attending: { level: 'attending', users: 0, guesses: 0, correctGuesses: 0 },
-    }
-    const caseTotals = new Map<string, CasePerformance & { playerSessions: Set<string> }>()
-    const regionCounts = new Map<string, number>()
-    const timezoneCounts = new Map<string, number>()
-    const sessionGeoSeen = new Set<string>()
-    const latestThemeBySession = new Map<string, { theme: 'light' | 'dark'; createdAt: string }>()
-
-    for (const visit of visits) {
-      allSessions.add(visit.session_id)
-      if (!sessionGeoSeen.has(visit.session_id)) {
-        sessionGeoSeen.add(visit.session_id)
-        const regionLabel =
-          visit.geo_region && visit.geo_country
-            ? `${visit.geo_region}, ${visit.geo_country}`
-            : visit.geo_country || visit.browser_locale || null
-        const timezoneLabel = visit.geo_timezone || visit.browser_timezone || null
-
-        if (regionLabel) {
-          regionCounts.set(regionLabel, (regionCounts.get(regionLabel) || 0) + 1)
-        }
-
-        if (timezoneLabel) {
-          timezoneCounts.set(timezoneLabel, (timezoneCounts.get(timezoneLabel) || 0) + 1)
-        }
-      }
-
-      if (visit.browser_theme === 'light' || visit.browser_theme === 'dark') {
-        const existingTheme = latestThemeBySession.get(visit.session_id)
-        if (!existingTheme || existingTheme.createdAt < visit.created_at) {
-          latestThemeBySession.set(visit.session_id, {
-            theme: visit.browser_theme,
-            createdAt: visit.created_at,
-          })
-        }
-      }
-    }
-
-    for (const guess of guesses) {
-      allSessions.add(guess.session_id)
-      const relatedCase = guess.cases
-      if (!relatedCase || !guess.case_id) continue
-
-      const levelValue = relatedCase.level
-      levelTotals[levelValue].guesses += 1
-      if (guess.is_correct) levelTotals[levelValue].correctGuesses += 1
-      levelSessions[levelValue].add(guess.session_id)
-
-      const existingCase = caseTotals.get(guess.case_id)
-      if (existingCase) {
-        existingCase.guesses += 1
-        if (guess.is_correct) existingCase.correctGuesses += 1
-        existingCase.playerSessions.add(guess.session_id)
-      } else {
-        caseTotals.set(guess.case_id, {
-          caseId: guess.case_id,
-          answer: relatedCase.answer,
-          category: relatedCase.category || 'Uncategorized',
-          level: relatedCase.level,
-          caseDate: relatedCase.case_date,
-          guesses: 1,
-          correctGuesses: guess.is_correct ? 1 : 0,
-          players: 0,
-          playerSessions: new Set([guess.session_id]),
-        })
-      }
-    }
-
-    for (const levelValue of levelOrder) {
-      levelTotals[levelValue].users = levelSessions[levelValue].size
-    }
-
-    const totalVisits = visits.length
-    const totalUniqueUsers = allSessions.size
-    const themeTrackedUsers = latestThemeBySession.size
-    const darkModeUsers = [...latestThemeBySession.values()].filter(item => item.theme === 'dark').length
-    const darkModeRate =
-      themeTrackedUsers > 0 ? (darkModeUsers / themeTrackedUsers) * 100 : 0
-    const totalGuesses = guesses.length
-    const totalCorrectGuesses = guesses.filter(guess => guess.is_correct).length
-    const cumulativeDailyUsers = Object.values(byDate).reduce(
-      (sum, row) => sum + row.unique_sessions,
-      0
-    )
-    const todayCaseSessions = new Set<string>()
-    const todayArchiveSessions = new Set<string>()
-    let todayCaseGuesses = 0
-    let todayCaseCorrectGuesses = 0
-    let todayArchiveGuesses = 0
-    let todayArchiveCorrectGuesses = 0
-    for (const guess of guesses) {
-      const caseDate = guess.cases?.case_date
-      const guessDate = timestampToLocalISO(guess.created_at)
-      const caseLevel = guess.cases?.level
-
-      if (guessDate === today && caseDate === today && caseLevel === 'med_student') {
-        todayCaseSessions.add(guess.session_id)
-        todayCaseGuesses += 1
-        if (guess.is_correct) todayCaseCorrectGuesses += 1
-      }
-
-      if (guessDate === today && isArchiveGuess(guess)) {
-        todayArchiveSessions.add(guess.session_id)
-        todayArchiveGuesses += 1
-        if (guess.is_correct) todayArchiveCorrectGuesses += 1
-      }
-    }
-    const archivePlays = countArchivePlays(guesses)
-    const todayRow = byDate[today] || {
-      date: today,
-      visits: 0,
-      guesses: 0,
-      correct_guesses: 0,
-      unique_sessions: 0,
-      new_sessions: 0,
-      returning_sessions: 0,
-    }
-
-    const nextAnalytics = Object.values(byDate)
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, 14)
-
-    const nextAnalyticsSummary = {
-      totalVisits,
-      totalUniqueUsers,
-      cumulativeDailyUsers,
-      totalGuesses,
-      archivePlays,
-      totalCorrectGuesses,
-      guessAccuracy: totalGuesses > 0 ? (totalCorrectGuesses / totalGuesses) * 100 : 0,
-      averageGuessesPerUser: totalUniqueUsers > 0 ? totalGuesses / totalUniqueUsers : 0,
-      darkModeUsers,
-      themeTrackedUsers,
-      darkModeRate,
-      todayUsers: todayRow.unique_sessions,
-      todayNewUsers: todayRow.new_sessions,
-      todayReturningUsers: todayRow.returning_sessions,
-      todayGuesses: todayRow.guesses,
-      todayCorrectGuesses: todayRow.correct_guesses,
-      todayCaseUsers: todayCaseSessions.size,
-      todayCaseGuesses,
-      todayCaseCorrectGuesses,
-      todayArchiveUsers: todayArchiveSessions.size,
-      todayArchiveGuesses,
-      todayArchiveCorrectGuesses,
-    }
-
-    const nextLevelAnalytics = levelOrder.map(levelValue => levelTotals[levelValue])
-    const nextCasePerformance = Array.from(caseTotals.values())
-      .map(item => ({
-        caseId: item.caseId,
-        answer: item.answer,
-        category: item.category,
-        level: item.level,
-        caseDate: item.caseDate,
-        guesses: item.guesses,
-        correctGuesses: item.correctGuesses,
-        players: item.playerSessions.size,
-      }))
-      .sort((a, b) => {
-        if (b.players !== a.players) return b.players - a.players
-        return b.guesses - a.guesses
+    setAnalyticsError('')
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 30_000)
+    try {
+      const password = window.sessionStorage.getItem('orthodle_admin_password') || ''
+      const response = await fetch('/api/admin/analytics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+        signal: controller.signal,
       })
-      .slice(0, 6)
-
-    const nextAudienceSummary = {
-      topRegions: Array.from(regionCounts.entries())
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 6)
-        .map(([label, count]) => ({ label, count })),
-      topTimezones: Array.from(timezoneCounts.entries())
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 6)
-        .map(([label, count]) => ({ label, count })),
-    }
-
-    setAnalytics(nextAnalytics)
-    setAnalyticsSummary(nextAnalyticsSummary)
-    setLevelAnalytics(nextLevelAnalytics)
-    setCasePerformance(nextCasePerformance)
-    setAudienceSummary(nextAudienceSummary)
-    setAnalyticsLoaded(true)
-    setAnalyticsLoading(false)
-
-    if (typeof window !== 'undefined') {
-      window.sessionStorage.setItem(
-        ADMIN_ANALYTICS_CACHE_KEY,
-        JSON.stringify({
-          savedAt: Date.now(),
-          analytics: nextAnalytics,
-          analyticsSummary: nextAnalyticsSummary,
-          levelAnalytics: nextLevelAnalytics,
-          casePerformance: nextCasePerformance,
-          audienceSummary: nextAudienceSummary,
-        })
-      )
+      const data = await response.json()
+      if (!response.ok || !data.summary) throw new Error(data.error || 'Analytics could not load. Please try again.')
+      setAnalyticsSummary(data.summary)
+      setAnalyticsLoaded(true)
+      try {
+        window.sessionStorage.setItem(ADMIN_ANALYTICS_CACHE_KEY,
+          JSON.stringify({ savedAt: Date.now(), day: today, analyticsSummary: data.summary }))
+      } catch { /* A storage error must not discard a successfully loaded report. */ }
+    } catch (error) {
+      setAnalyticsError(controller.signal.aborted
+        ? 'Analytics took too long to load. Please try again.'
+        : error instanceof Error ? error.message : 'Analytics could not load. Please try again.')
+    } finally {
+      window.clearTimeout(timeout)
+      setAnalyticsLoading(false)
     }
   }
 
@@ -3323,7 +2907,14 @@ export default function AdminPage() {
 
         {showAnalytics && (
           <div className="mt-4 space-y-4">
-            {audienceError && <p role="status" className="text-xs text-[#637268]">{audienceMetrics ? 'User counts temporarily out of date. Retrying…' : 'User counts unavailable. Retrying…'}</p>}
+            {audienceError && !analyticsSummary && <p role="status" className="text-xs text-[#637268]">Live user counts are unavailable. The report below can still load.</p>}
+            {analyticsError && (
+              <div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#8a5a2b]">
+                <span>{analyticsError}</span>
+                <button type="button" disabled={analyticsLoading} onClick={() => void loadAnalytics()}
+                  className="min-h-11 px-2 font-semibold text-[#1f6448] disabled:opacity-50">Try again</button>
+              </div>
+            )}
             {analyticsSummary ? (
               <>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -3332,12 +2923,12 @@ export default function AdminPage() {
                       Total users
                     </div>
                     <div className="mt-1 font-serif text-xl font-bold text-[#102018]">
-                      {audienceMetrics ? <LiveStatNumber
-                        value={audienceMetrics.uniqueUsers}
+                      <LiveStatNumber
+                        value={audienceMetrics?.uniqueUsers ?? analyticsSummary.totalUniqueUsers}
                         loading={false}
                         placeholder={0}
                         cacheKey="orthodle_live_stat_unique_users_v2"
-                      /> : <span>{audienceLoading ? '…' : '—'}</span>}
+                      />
                     </div>
                   </div>
 
@@ -3346,12 +2937,12 @@ export default function AdminPage() {
                       Combined daily users
                     </div>
                     <div className="mt-1 font-serif text-xl font-bold text-[#102018]">
-                      {audienceMetrics ? <LiveStatNumber
-                        value={audienceMetrics.combinedDailyUsers}
+                      <LiveStatNumber
+                        value={audienceMetrics?.combinedDailyUsers ?? analyticsSummary.cumulativeDailyUsers}
                         loading={false}
                         placeholder={0}
                         cacheKey="orthodle_live_stat_combined_daily_users_v2"
-                      /> : <span>{audienceLoading ? '…' : '—'}</span>}
+                      />
                     </div>
                   </div>
 
@@ -3547,9 +3138,9 @@ export default function AdminPage() {
               <div className="rounded-xl border border-[#ded7ca] bg-[#fbfaf7] px-4 py-4 text-sm text-[#637268]">
                 Loading analytics…
               </div>
-            ) : (
+            ) : !analyticsError ? (
               <p className="text-sm text-[#637268]">No analytics yet.</p>
-            )}
+            ) : null}
           </div>
         )}
       </section>

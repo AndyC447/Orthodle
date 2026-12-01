@@ -52,7 +52,11 @@ Push to GitHub, then import the repo into Vercel. Add the same env variables in 
 
 Before deploying the aggregate stats routes, run [supabase-stats-egress.sql](supabase-stats-egress.sql) once in the Supabase SQL Editor, after the base schema and the accounts migration. The migration adds read-only summary functions and indexes; it does not rewrite any cases, visits, guesses or subscriptions. The functions are restricted to the server's Supabase service role.
 
-The ERAS and admin audience counters share a twice-daily summary. The first request in each 12-hour window (starting at 00:00 and 12:00 UTC) refreshes it; no cron job is needed. Streak badges look up only the current player's solved days, while the top ten refreshes on its own schedule. Verify ERAS and Admin → Top streaks after deploying. To evaluate a return to the Free plan, compare daily uncached egress in Supabase Usage across several representative days; the 5 GB monthly limit works out to roughly 160 MB/day in a 31-day month.
+Also run [supabase-impact-refresh.sql](supabase-impact-refresh.sql) before deploying the split refresh schedule. Users, learner guesses, and archive plays share a twice-daily summary (windows start at 00:00 and 12:00 UTC). Published cases, countries, and top cities share a daily summary (00:00 UTC). The first request in a window computes its snapshot; no cron job is needed. Signed-in admins can use **Refresh activity** on ERAS or its admin editor to refresh the activity metrics without invalidating daily counters. Public visitors cannot force a refresh. Existing open visitor tabs keep their current snapshot until their next scheduled update.
+
+If the summary functions have not been installed yet, ERAS uses a shared, server-cached compatibility report instead of failing. Admin Analytics uses that same report and returns totals only. This report uses minimal fields, paginates on the server, and is cached per half-day and Pacific reporting date. Missing functions alone activate compatibility mode; permission and network errors are still reported rather than bypassed. Installing the migrations remains recommended to eliminate the compatibility history transfer.
+
+Streak badges look up only the current player's solved days, while the top ten refreshes on its own schedule. Verify ERAS and Admin → Top streaks after deploying. To evaluate a return to the Free plan, compare daily uncached egress in Supabase Usage across several representative days; the 5 GB monthly limit works out to roughly 160 MB/day in a 31-day month.
 
 ## Daily email reminders
 

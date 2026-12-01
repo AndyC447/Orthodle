@@ -7,3 +7,7 @@ export function impactRefreshWindow(now = Date.now()) {
 export function impactRefreshWindowEnd(windowId: number) {
   return (windowId + 1) * HALF_DAY_MS
 }
+
+export function impactDailyWindow(now = Date.now()) {
+  return Math.floor(now / (2 * HALF_DAY_MS))
+}

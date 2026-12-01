@@ -72,6 +72,9 @@ test('Postgres aggregates match the original counters and streak rules with comp
     `)
     await db.exec(sql)
     await db.exec(sql)
+    const refreshSql = readFileSync(new URL('../supabase-impact-refresh.sql', import.meta.url), 'utf8')
+    await db.exec(refreshSql)
+    await db.exec(refreshSql)
 
     const audience = load('../lib/audience-stats.ts')
     const publication = load('../lib/archive-publication.ts')
@@ -96,6 +99,11 @@ test('Postgres aggregates match the original counters and streak rules with comp
       archiveGuesses: audience.countArchivePlays(guesses), countriesReached: 2,
       topCities: ['Los Angeles', 'São Paulo'], caseCount: cases.length,
     })
+    const { rows: [{ activity, daily }] } = await db.query(
+      'select public.orthodle_impact_activity($1) as activity, public.orthodle_impact_daily($1) as daily', args
+    )
+    assert.deepEqual({ ...activity, ...daily }, snapshot)
+    assert.deepEqual(Object.keys(daily).sort(), ['caseCount', 'countriesReached', 'topCities'])
     assert.ok(JSON.stringify(snapshot).length < 300)
     assert.ok(JSON.stringify([...visits, ...guesses]).length > 300 * JSON.stringify(snapshot).length)
     const day = '2026-11-03'
@@ -113,6 +121,11 @@ test('Postgres aggregates match the original counters and streak rules with comp
         has_function_privilege('service_role', 'public.orthodle_streak_runs(date,text[],text)', 'execute') as service
     `)
     assert.deepEqual(perms, { anon: false, authenticated: false, service: true })
+    const { rows: [refreshPerms] } = await db.query(`
+      select has_function_privilege('anon', 'public.orthodle_impact_activity(text[])', 'execute') as anon,
+        has_function_privilege('authenticated', 'public.orthodle_impact_daily(text[])', 'execute') as authenticated
+    `)
+    assert.deepEqual(refreshPerms, { anon: false, authenticated: false })
     const { rows: [labels] } = await db.query(`
       select public.orthodle_city_label('Bad%ZZ') as malformed,
         public.orthodle_city_label('Bad%00') as null_byte,
