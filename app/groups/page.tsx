@@ -15,6 +15,7 @@ import {
 import { DEFAULT_MEMBER_ICON, getIconsForSection, GROUP_ICON_SECTIONS } from '@/lib/group-icons'
 import { normalizeSurveyOptions, SITE_SURVEY_STORAGE_PREFIX, type SiteSurveyRow } from '@/lib/site-surveys'
 import { supabase } from '@/lib/supabase'
+import { startVisibleRefresh } from '@/lib/visible-refresh'
 import {
   clearAccountSession,
   getAccountSession,
@@ -2015,26 +2016,13 @@ export default function GroupsPage() {
   }, [groupHeaderSurvey.survey?.id])
 
   useEffect(() => {
-    const refresh = () => {
-      void loadGroupsData()
-      void loadWeeklyHonors()
-      void loadServerLeaderboardData('week', true)
-      if (allTimeServerAggregates !== null) {
-        void loadServerLeaderboardData('all-time', true)
-      }
-    }
-    const channel = supabase
-      .channel('groups-live-updates')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'groups' }, refresh)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'group_members' }, refresh)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'guesses' }, refresh)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'group_weekly_honors' }, refresh)
-      .subscribe()
-
-    return () => {
-      void supabase.removeChannel(channel)
-    }
-  }, [allTimeServerAggregates])
+    return startVisibleRefresh(() => Promise.allSettled([
+      loadGroupsData(),
+      loadWeeklyHonors(),
+      loadServerLeaderboardData('week', true),
+      ...(allTimeServerAggregates !== null ? [loadServerLeaderboardData('all-time', true)] : []),
+    ]))
+  }, [allTimeServerAggregates !== null, sessionId, today])
 
   useEffect(() => {
     if (leaderboardWindow === 'all-time') {

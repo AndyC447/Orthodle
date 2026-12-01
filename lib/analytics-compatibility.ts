@@ -10,7 +10,7 @@ import { getSupabaseAdmin } from './supabase-admin'
 const TAG = 'analytics-compatibility-v1'
 const pending = new Map<string, Promise<ReturnType<typeof buildAnalyticsSnapshot>>>()
 
-const readCached = unstable_cache(async (_windowId: number, reportingDay: string) => {
+async function loadReport(reportingDay: string) {
   const db = getSupabaseAdmin()
   const signal = AbortSignal.timeout(25_000)
   const [visits, guesses, cases, excluded] = await Promise.all([
@@ -23,6 +23,18 @@ const readCached = unstable_cache(async (_windowId: number, reportingDay: string
     getExcludedStatsSessionIds(),
   ])
   return buildAnalyticsSnapshot(visits, guesses, cases, reportingDay, new Set(excluded))
+}
+
+// Failed scans are shared too: an outage must not restart a history download for every visitor.
+const readAttempt = unstable_cache(async (_windowId: number, reportingDay: string, _retryWindow: number) => {
+  try { return { snapshot: await loadReport(reportingDay) } }
+  catch { return { snapshot: null } }
+}, ['analytics-compatibility-attempt-v1'], { revalidate: 300, tags: [TAG] })
+
+const readCached = unstable_cache(async (windowId: number, reportingDay: string) => {
+  const { snapshot } = await readAttempt(windowId, reportingDay, Math.floor(Date.now() / 300_000))
+  if (!snapshot) throw new Error('Analytics are temporarily unavailable. Please try again shortly.')
+  return snapshot
 }, [TAG], { revalidate: 86_400, tags: [TAG] })
 
 export async function readCompatibilityAnalytics(refresh = false) {

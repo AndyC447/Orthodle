@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { fetchAdminPages } from '@/lib/admin-dashboard'
+import { loadArchiveCatalog } from '@/lib/archive-catalog'
 import { findSimilarCase, type SimilarCase } from '@/lib/case-learning'
 import { getCompletedCaseKeys, getSessionId, todayISO } from '@/lib/utils'
 
@@ -16,14 +17,12 @@ export function SimilarCaseAction({ current }: { current: SimilarCase }) {
     async function load() {
       const today = todayISO()
       const session = getSessionId()
-      const [cases, guesses] = await Promise.all([
-        fetchAdminPages<SimilarCase>((from, to) => supabase.from('cases').select('id, case_date, level, category')
-          .eq('level', current.level).gte('case_date', '2026-04-27').lt('case_date', today)
-          .order('case_date', { ascending: false }).order('id').range(from, to)),
+      const [catalog, guesses] = await Promise.all([
+        loadArchiveCatalog(today),
         fetchAdminPages<{ case_id: string; is_correct: boolean }>((from, to) => supabase.from('guesses').select('case_id, is_correct')
           .eq('session_id', session).order('id').range(from, to)),
       ])
-      const match = findSimilarCase(cases, current, guesses, [...getCompletedCaseKeys()], today)
+      const match = findSimilarCase(catalog.cases, current, guesses, [...getCompletedCaseKeys()], today)
       if (!cancelled) setNext(match)
     }
     // Recommendations are optional; failures must not interrupt the completed case.

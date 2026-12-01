@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { unstable_cache } from 'next/cache'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { buildGroupAggregatesFromRows, fetchAllRows } from '@/lib/groups-leaderboard'
 import { DEFAULT_GROUP_SCORING_SETTINGS, normalizeGroupScoringSettings } from '@/lib/group-scoring'
@@ -46,32 +47,27 @@ type GroupScoringSettingsRow = {
   teamwork_bonus_max: number
 }
 
-export async function GET(req: Request) {
-  try {
+const loadLeaderboard = unstable_cache(async (windowMode: 'week' | 'all-time', startIso: string, endIso: string) => {
     const supabaseAdmin = getSupabaseAdmin()
-    const url = new URL(req.url)
-    const windowMode = url.searchParams.get('window') === 'all-time' ? 'all-time' : 'week'
-    const startIso = url.searchParams.get('startIso') || ''
-    const endIso = url.searchParams.get('endIso') || ''
 
     const { data: groupsData, error: groupsError } = await supabaseAdmin
       .from('groups')
-      .select('*')
+      .select('id, name, icon, join_code, creator_session_id, created_at')
       .order('created_at', { ascending: false })
 
     if (groupsError) {
-      return NextResponse.json({ error: groupsError.message }, { status: 500 })
+      throw groupsError
     }
 
     const groups = ((groupsData || []) as GroupRow[]) || []
 
     const { data: membersData, error: membersError } = await supabaseAdmin
       .from('group_members')
-      .select('*')
+      .select('id, group_id, session_id, display_name, icon, created_at')
       .order('created_at', { ascending: true })
 
     if (membersError) {
-      return NextResponse.json({ error: membersError.message }, { status: 500 })
+      throw membersError
     }
 
     const members = ((membersData || []) as GroupMemberRow[]) || []
@@ -100,7 +96,7 @@ export async function GET(req: Request) {
     const memberSessionIds = Array.from(new Set(members.map(member => member.session_id)))
 
     if (memberSessionIds.length === 0) {
-      return NextResponse.json({ aggregates: [] })
+      return { aggregates: [] }
     }
 
     const guessRows = await fetchAllRows<GuessRow>(async (from, to) => {
@@ -109,6 +105,7 @@ export async function GET(req: Request) {
         .select('session_id, case_id, is_correct, created_at')
         .in('session_id', memberSessionIds)
         .order('created_at', { ascending: true })
+        .order('id')
         .range(from, to)
 
       if (windowMode === 'week' && startIso && endIso) {
@@ -134,7 +131,7 @@ export async function GET(req: Request) {
         .in('id', caseIds)
 
       if (caseError) {
-        return NextResponse.json({ error: caseError.message }, { status: 500 })
+        throw caseError
       }
 
       for (const row of ((caseData || []) as CaseRow[])) {
@@ -149,11 +146,44 @@ export async function GET(req: Request) {
       caseLookup,
       scoringSettings
     )
-    return NextResponse.json({ aggregates })
+    return { aggregates }
+}, ['groups-leaderboard-v2'], { revalidate: 15 * 60 })
+
+const pending = new Map<string, ReturnType<typeof loadLeaderboard>>()
+
+export async function GET(req: Request) {
+  const url = new URL(req.url)
+  const windowMode = url.searchParams.get('window') || 'week'
+  const noStore = { 'Cache-Control': 'no-store' }
+  let startIso = ''
+  let endIso = ''
+  if (windowMode !== 'week' && windowMode !== 'all-time') {
+    return NextResponse.json({ error: 'Invalid leaderboard window.' }, { status: 400, headers: noStore })
+  }
+  if (windowMode === 'week') {
+    const start = Date.parse(url.searchParams.get('startIso') || '')
+    const end = Date.parse(url.searchParams.get('endIso') || '')
+    // A missing/invalid weekly range must never turn into an all-history download.
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start || end - start > 8 * 86_400_000) {
+      return NextResponse.json({ error: 'Choose a valid week.' }, { status: 400, headers: noStore })
+    }
+    startIso = new Date(start).toISOString()
+    endIso = new Date(end).toISOString()
+  }
+  try {
+    const key = JSON.stringify([windowMode, startIso, endIso])
+    let request = pending.get(key)
+    if (!request) {
+      request = loadLeaderboard(windowMode, startIso, endIso).finally(() => { pending.delete(key) })
+      pending.set(key, request)
+    }
+    return NextResponse.json(await request, {
+      headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=60' },
+    })
   } catch (error) {
     const message =
       error instanceof Error ? error.message : 'Could not build the group leaderboard right now.'
 
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json({ error: message }, { status: 503, headers: noStore })
   }
 }

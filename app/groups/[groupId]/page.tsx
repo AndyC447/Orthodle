@@ -14,6 +14,7 @@ import {
 } from '@/lib/group-scoring'
 import { DEFAULT_MEMBER_ICON, getIconsForSection, GROUP_ICON_SECTIONS } from '@/lib/group-icons'
 import { supabase } from '@/lib/supabase'
+import { startVisibleRefresh } from '@/lib/visible-refresh'
 import { getSessionId } from '@/lib/utils'
 
 type GroupRow = {
@@ -576,17 +577,7 @@ export default function GroupDetailPage() {
   }, [groupId])
 
   useEffect(() => {
-    const refresh = () => void loadGroupPageData()
-    const channel = supabase
-      .channel(`group-detail-${groupId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'groups' }, refresh)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'group_members' }, refresh)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'guesses' }, refresh)
-      .subscribe()
-
-    return () => {
-      void supabase.removeChannel(channel)
-    }
+    return startVisibleRefresh(loadGroupPageData)
   }, [groupId])
 
   const groupAggregates = useMemo(

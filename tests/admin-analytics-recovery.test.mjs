@@ -62,7 +62,7 @@ test('public and admin compatibility reads share one persisted twelve-hour repor
     'server-only': {},
     'next/cache': {
       unstable_cache: (fn, key, options) => {
-        assert.equal(options.revalidate, 86_400)
+        assert.ok([300, 86_400].includes(options.revalidate))
         return (...args) => {
           const cacheKey = JSON.stringify([key, args])
           if (!shared.has(cacheKey)) shared.set(cacheKey, fn(...args))

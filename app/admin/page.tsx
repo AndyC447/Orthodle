@@ -9,6 +9,7 @@ import { normalizeQuestionType, withQuestionType, type QuestionType } from '@/li
 import { getCaseQuestionType, isChoiceQuestionCase, validateChoiceQuestion } from '@/lib/anatomy-quiz'
 import { normalizeAnswerSpecificity, type AnswerSpecificity } from '@/lib/answer-specificity'
 import type { AdminAnalyticsSummary } from '@/lib/analytics-snapshot'
+import { startVisibleRefresh } from '@/lib/visible-refresh'
 
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import Link from 'next/link'
@@ -696,17 +697,10 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (!isUnlocked) return
-    const refresh = () => {
-      if (document.visibilityState === 'visible') void refreshCasesRef.current()
-    }
     void refreshCasesRef.current()
-    window.addEventListener('focus', refresh)
-    document.addEventListener('visibilitychange', refresh)
-    const timer = window.setInterval(refresh, 5 * 60_000)
+    const stopRefresh = startVisibleRefresh(() => refreshCasesRef.current())
     return () => {
-      window.removeEventListener('focus', refresh)
-      document.removeEventListener('visibilitychange', refresh)
-      window.clearInterval(timer)
+      stopRefresh()
       caseLoadSequence.current += 1
     }
   }, [isUnlocked, today])
