@@ -10,6 +10,7 @@ import { getCaseQuestionType, isChoiceQuestionCase, validateChoiceQuestion } fro
 import { normalizeAnswerSpecificity, type AnswerSpecificity } from '@/lib/answer-specificity'
 import type { AdminAnalyticsSummary } from '@/lib/analytics-snapshot'
 import { startVisibleRefresh } from '@/lib/visible-refresh'
+import { fetchAdmin, restoreAdminSession } from '@/lib/admin-session-client'
 
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import Link from 'next/link'
@@ -689,10 +690,14 @@ export default function AdminPage() {
   )
 
   useEffect(() => {
-    const savedUnlock = window.sessionStorage.getItem('orthodle_admin_unlocked')
-    setIsUnlocked(savedUnlock === 'true')
-    setAuthReady(true)
-    setSeenEmailRemindersAt(window.localStorage.getItem(EMAIL_REMINDERS_SEEN_AT_KEY))
+    let cancelled = false
+    void restoreAdminSession().then(unlocked => {
+      if (cancelled) return
+      setIsUnlocked(unlocked)
+      setAuthReady(true)
+    })
+    try { setSeenEmailRemindersAt(window.localStorage.getItem(EMAIL_REMINDERS_SEEN_AT_KEY)) } catch {}
+    return () => { cancelled = true }
   }, [])
 
   useEffect(() => {
@@ -1863,19 +1868,31 @@ export default function AdminPage() {
     })
 
     if (!res.ok) {
-      setAuthError('Incorrect password.')
+      const result = await res.json().catch(() => null)
+      setAuthError(result?.error || 'Incorrect password.')
       return
     }
 
-    window.sessionStorage.setItem('orthodle_admin_unlocked', 'true')
-    window.sessionStorage.setItem('orthodle_admin_password', trimmedPassword)
+    try {
+      window.sessionStorage.setItem('orthodle_admin_unlocked', 'true')
+      window.sessionStorage.setItem('orthodle_admin_password', trimmedPassword)
+    } catch { /* The server session still works when browser storage is blocked. */ }
     setIsUnlocked(true)
     setPassword('')
   }
 
-  function lockAdmin() {
-    window.sessionStorage.removeItem('orthodle_admin_unlocked')
-    window.sessionStorage.removeItem('orthodle_admin_password')
+  async function lockAdmin() {
+    try {
+      const response = await fetch('/api/admin-login', { method: 'DELETE' })
+      if (!response.ok) throw new Error('Could not end the admin session.')
+    } catch {
+      setStatus('Could not lock admin. Please try again.')
+      return
+    }
+    try {
+      window.sessionStorage.removeItem('orthodle_admin_unlocked')
+      window.sessionStorage.removeItem('orthodle_admin_password')
+    } catch {}
     setIsUnlocked(false)
     setPassword('')
     setAuthError('')
@@ -2141,12 +2158,10 @@ export default function AdminPage() {
 
     if (!confirmed) return
 
-    const adminPassword = window.sessionStorage.getItem('orthodle_admin_password') || ''
     const response = await fetch('/api/admin-delete-case', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        password: adminPassword,
         caseId: caseToDelete.id,
       }),
     })
@@ -2175,11 +2190,10 @@ export default function AdminPage() {
     const controller = new AbortController()
     const timeout = window.setTimeout(() => controller.abort(), 30_000)
     try {
-      const password = window.sessionStorage.getItem('orthodle_admin_password') || ''
-      const response = await fetch('/api/admin/analytics', {
+      const response = await fetchAdmin('/api/admin/analytics', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({}),
         signal: controller.signal,
       })
       const data = await response.json()
@@ -2248,12 +2262,10 @@ export default function AdminPage() {
 
   async function loadEmailReminderSummary() {
     try {
-      const password = window.sessionStorage.getItem('orthodle_admin_password')
-      if (!password) return
       const response = await fetch('/api/reminders/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({}),
       })
       const data = await response.json().catch(() => null)
 

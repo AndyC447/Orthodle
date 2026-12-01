@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { isAdminRequest } from '@/lib/admin-session'
 
 export async function POST(req: Request) {
   try {
     const { password, groupId } = await req.json()
-    const adminPassword = process.env.ADMIN_PASSWORD || 'Pibbles'
-
-    if (password !== adminPassword) {
+    if (!isAdminRequest(req, password)) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 })
     }
 

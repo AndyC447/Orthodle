@@ -24,7 +24,7 @@ export function AdminStreakLeaderboard() {
       try {
         const response = await fetch('/api/admin/streaks', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', signal: controller.signal,
-          body: JSON.stringify({ password: window.sessionStorage.getItem('orthodle_admin_password') || '', refresh: revision > 0 }),
+          body: JSON.stringify({ refresh: revision > 0 }),
         })
         const data = await response.json()
         if (!response.ok) throw new Error(data.error || 'Could not load streaks.')

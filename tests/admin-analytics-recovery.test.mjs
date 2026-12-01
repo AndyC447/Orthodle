@@ -94,7 +94,7 @@ test('admin report authorizes before reading and returns only the compact summar
   let reads = 0
   const route = load('../app/api/admin/analytics/route.ts', {
     'next/server': { NextResponse: { json: (body, init) => Response.json(body, init) } },
-    '@/lib/admin-auth': { isAdminPassword: value => value === 'admin-test' },
+    '@/lib/admin-session': { isAdminRequest: (_request, value) => value === 'admin-test' },
     '@/lib/analytics-compatibility': { readCompatibilityAnalytics: async () => { reads++; return expected() } },
   }, { process: { env: { ADMIN_PASSWORD: 'admin-test' } } })
   const request = password => ({ json: async () => ({ password }) })
@@ -125,7 +125,7 @@ function clientLoader(fetch, brokenStorage = false) {
       getItem: () => 'admin-test',
       setItem() { if (brokenStorage) throw Error('Blocked') },
     } },
-    fetch,
+    fetchAdmin: fetch,
   }
   const code = ts.transpileModule(block, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText
   const load = new Function(...Object.keys(globals), code + ';return loadAnalytics;')(...Object.values(globals))

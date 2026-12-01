@@ -80,7 +80,7 @@ function impactRoute(rpc, now = Date.now, compatibility) {
     '@/lib/supabase-admin': { getSupabaseAdmin: () => ({ rpc, from: () => assert.fail('Unexpected raw table access') }) },
     '@/lib/stats-exclusions': { getExcludedStatsSessionIds: async () => ['user-0'] },
     '@/lib/impact-refresh': windows,
-    '@/lib/admin-auth': { isAdminPassword: value => value === 'admin-test' },
+    '@/lib/admin-session': { isAdminRequest: (_request, value) => value === 'admin-test' },
     '@/lib/analytics-compatibility': { readCompatibilityAnalytics: compatibility },
   }[name]), clock, { process: { env: { ADMIN_PASSWORD: 'admin-test' } } })
 }

@@ -81,6 +81,7 @@ test('subscriber details and delivery require authorization before database acce
   const admin = load('../app/api/reminders/admin/route.ts', {
     'next/server': next,
     '@/lib/admin-auth': { isAdminPassword: value => value === environment.ADMIN_PASSWORD },
+    '@/lib/admin-session': { isAdminRequest: (_request, value) => value === environment.ADMIN_PASSWORD },
     '@/lib/supabase-admin': db,
   }, { process })
   assert.equal(admin.GET, undefined)

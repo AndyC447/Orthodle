@@ -14,6 +14,7 @@ const code = ts.transpileModule(readFileSync(new URL('../components/PublicImpact
 new Function('require', 'exports', code)(name => {
   if (name === 'next/link') return { __esModule: true, default: ({ children, ...props }) => createElement('a', props, children) }
   if (name === '@/hooks/useImpactStats') return { useImpactStats: () => ({ metrics: null, loading: true, error: false }) }
+  if (name === '@/lib/admin-session-client') return { restoreAdminSession: async () => true }
   if (name === '@/components/SectionPreviewContext') return { useSectionPreview: () => false }
   if (name === '@/components/SectionNavigation') return { SectionNavigation: () => null, SectionSwipeContent: ({ children }) => children }
   if (name === '@/components/LiveStatNumber') return { LiveStatNumber: () => createElement('span', null, '0') }

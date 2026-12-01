@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
-import { isAdminPassword } from '@/lib/admin-auth'
+import { isAdminRequest } from '@/lib/admin-session'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null)
   const headers = { 'Cache-Control': 'private, no-store' }
-  if (!process.env.ADMIN_PASSWORD || !isAdminPassword(body?.password)) {
+  if (!isAdminRequest(request, body?.password)) {
     return NextResponse.json({ error: 'Unlock admin to view email reminders.' }, { status: 401, headers })
   }
 

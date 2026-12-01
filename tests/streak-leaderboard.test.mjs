@@ -111,7 +111,7 @@ function routeHarness() {
   })
   const route = load('../app/api/admin/streaks/route.ts', {
     'next/server': { NextResponse: { json: (body, init) => new Response(JSON.stringify(body), init) } },
-    '@/lib/admin-auth': { isAdminPassword: value => value === 'test-password' },
+    '@/lib/admin-session': { isAdminRequest: (_request, value) => value === 'test-password' },
     '@/lib/streak-data': data,
   })
   const request = body => new Request('https://orthodle.com/api/admin/streaks', { method: 'POST', body: JSON.stringify(body) })

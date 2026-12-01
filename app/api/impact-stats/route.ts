@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { revalidateTag, unstable_cache } from 'next/cache'
-import { isAdminPassword } from '@/lib/admin-auth'
+import { isAdminRequest } from '@/lib/admin-session'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { getExcludedStatsSessionIds } from '@/lib/stats-exclusions'
 import { impactDailyWindow, impactRefreshWindow } from '@/lib/impact-refresh'
@@ -71,7 +71,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null)
-  if (!process.env.ADMIN_PASSWORD || !isAdminPassword(body?.password)) {
+  if (!isAdminRequest(request, body?.password)) {
     return NextResponse.json({ error: 'Unlock admin to refresh the snapshot.' }, { status: 401, headers: noStore })
   }
   try {

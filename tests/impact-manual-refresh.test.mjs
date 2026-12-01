@@ -103,10 +103,13 @@ test('a late automatic response cannot overwrite a successful manual refresh', a
   assert.deepEqual(h.read().metrics, snapshot(120))
 })
 
-test('the manual button is limited to admin sessions and hidden previews cannot force reads', () => {
+test('the public ERAS page never exposes manual refresh, even for logged-in admins', () => {
   const source = readFileSync(new URL('../components/PublicImpactPage.tsx', import.meta.url), 'utf8')
-  assert.match(source, /\(canRefresh \|\| adminMode\) && !isPreview/)
+  assert.match(source, /\{adminMode && !isPreview && \(/)
+  assert.doesNotMatch(source, /canRefresh/)
+  assert.match(source, /if \(!adminMode \|\| isPreview\) return/)
   assert.match(source, /disabled=\{refreshing\}/)
   assert.match(source, /useImpactStats\(!isPreview\)/)
-  assert.match(source, /sessionStorage.getItem\('orthodle_admin_password'\)/)
+  assert.match(source, /await restoreAdminSession\(\)/)
+  assert.doesNotMatch(source, /sessionStorage.getItem\('orthodle_admin_password'\)/)
 })

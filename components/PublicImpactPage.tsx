@@ -11,6 +11,7 @@ import { LiveStatNumber } from '@/components/LiveStatNumber'
 import { PublicFooter } from '@/components/PublicFooter'
 import { SectionNavigation, SectionSwipeContent } from '@/components/SectionNavigation'
 import { useSectionPreview } from '@/components/SectionPreviewContext'
+import { restoreAdminSession } from '@/lib/admin-session-client'
 
 const ABOUT_TEXT_STORAGE_KEY = 'orthodle_admin_impact_about_text_v1'
 const TOP_CITIES_STORAGE_KEY = 'orthodle_live_stat_impact_top_cities_v1'
@@ -50,21 +51,18 @@ export function PublicImpactPage({ adminMode = false, initialExamples = null }: 
   const [aboutText, setAboutText] = useState(DEFAULT_ABOUT_TEXT)
   const [aboutDraft, setAboutDraft] = useState(DEFAULT_ABOUT_TEXT)
   const [aboutStatus, setAboutStatus] = useState('')
-  const [canRefresh, setCanRefresh] = useState(false)
   const [refreshStatus, setRefreshStatus] = useState('')
 
   useEffect(() => {
     setCachedTopCities(readCachedTopCities())
-    try {
-      setCanRefresh(Boolean(window.sessionStorage.getItem('orthodle_admin_password')))
-    } catch { /* Public visitors never need admin controls. */ }
   }, [])
 
   async function refreshActivity() {
+    if (!adminMode || isPreview) return
     setRefreshStatus('')
     try {
-      const password = window.sessionStorage.getItem('orthodle_admin_password') || ''
-      await refresh(password)
+      if (!await restoreAdminSession()) throw new Error('Admin session expired. Return to admin to sign in.')
+      await refresh('')
       setRefreshStatus('Users, learner guesses, and archive plays updated.')
     } catch (error) {
       setRefreshStatus(error instanceof Error ? error.message : 'Could not refresh the snapshot.')
@@ -226,7 +224,7 @@ export function PublicImpactPage({ adminMode = false, initialExamples = null }: 
                 <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#637268]">
                   Live snapshot
                 </div>
-                {(canRefresh || adminMode) && !isPreview && (
+                {adminMode && !isPreview && (
                   <button
                     type="button"
                     disabled={refreshing}
@@ -239,7 +237,7 @@ export function PublicImpactPage({ adminMode = false, initialExamples = null }: 
                   </button>
                 )}
               </div>
-              {refreshStatus && <p role="status" className="mt-1 text-xs text-[#637268]">{refreshStatus}</p>}
+              {adminMode && refreshStatus && <p role="status" className="mt-1 text-xs text-[#637268]">{refreshStatus}</p>}
               <div className={adminMode ? 'mt-3 grid grid-cols-2 gap-2' : 'mt-5 grid grid-cols-2 gap-x-6 gap-y-7'}>
                 {statCards.map(card => (
                   <div
