@@ -2292,6 +2292,135 @@ a[class*=" rounded-full"] {
   .public-action { min-height: 44px; font-size: 13px; line-height: 1.4; }
 }
 
+/* ERAS is a project profile, not a collection of independently styled stat cards. */
+.impact-public-layout {
+  --impact-accent: var(--green);
+  --impact-rule: color-mix(in srgb, var(--line) 70%, transparent);
+  color: var(--ink);
+}
+.impact-profile {
+  min-width: 0;
+  padding: 24px 20px;
+  border: 1px solid var(--impact-rule);
+  border-top: 3px solid var(--impact-accent);
+  border-radius: 18px;
+  background: var(--card-strong);
+  box-shadow: 0 12px 32px rgba(16, 32, 24, .035);
+}
+.impact-profile-title {
+  margin: 0 0 16px;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.impact-copy {
+  display: grid;
+  gap: 14px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--ink) 78%, var(--muted));
+}
+.impact-copy p { margin: 0; }
+.impact-copy p:first-child { color: var(--ink); font-weight: 500; }
+.impact-section-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 21px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+.impact-snapshot, .impact-details {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--impact-rule);
+}
+.impact-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 20px;
+  margin: 20px 0 0;
+}
+.impact-metric {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.impact-metric-label {
+  order: 2;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.impact-metric-value {
+  order: 1;
+  margin: 0;
+  color: var(--impact-accent);
+  font-size: 32px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+.impact-metric-value .orthodle-live-stat-number {
+  min-width: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+.impact-metric-value .orthodle-live-stat-number-active { color: var(--impact-accent); text-shadow: none; }
+.impact-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 20px;
+  padding-top: 18px;
+}
+.impact-geography, .impact-contact { min-width: 0; }
+.impact-cities {
+  display: grid;
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.impact-cities li { display: flex; min-width: 0; align-items: baseline; gap: 7px; padding-block: 3px; }
+.impact-city-rank { min-width: 14px; color: var(--impact-accent); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.impact-city-name { overflow-wrap: anywhere; font-size: 15px; font-weight: 500; line-height: 1.5; }
+.impact-contact-label { margin: 0 0 6px; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; }
+.impact-contact p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; text-wrap: balance; }
+.impact-contact a { display: inline-flex; min-height: 36px; align-items: center; color: var(--impact-accent); font-size: 15px; font-weight: 600; line-height: 1.5; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--impact-accent) 30%, transparent); text-underline-offset: 4px; }
+.impact-examples { margin-top: 28px; min-width: 0; padding-inline: 4px; }
+.impact-example-list { margin-top: 12px; }
+.impact-example-list article + article { border-top: 1px solid var(--impact-rule); }
+.impact-example-toggle { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 10px; padding: 8px 0; border-radius: 6px; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1.5; text-align: left; }
+.impact-example-toggle svg { color: var(--impact-accent); }
+.impact-example-toggle:hover { color: var(--impact-accent); }
+.impact-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+.impact-actions a { min-height: 44px; padding-inline: 18px; font-size: 14px; font-weight: 600; }
+@media (min-width: 640px) {
+  .impact-profile { padding: 28px; border-radius: 20px; }
+  .impact-profile-title { font-size: 30px; }
+  .impact-metrics { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  .impact-details { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); column-gap: 32px; }
+  .impact-cities { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 24px; }
+}
+@media (max-width: 639px) {
+  .impact-metric:last-child { grid-column: 1 / -1; }
+  .impact-contact a { min-height: 44px; }
+}
+
 /* Archive calendar: status is conveyed through text as well as color. */
 .archive-calendar-page { color: #102018; }
 .archive-calendar-page .archive-control { min-height: 44px; background: #fff; border-color: #ded7ca; color: #253e30; }

@@ -7,6 +7,12 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 const require = createRequire(import.meta.url)
+const profile = {}
+const profileCode = ts.transpileModule(readFileSync(new URL('../components/ImpactProfile.tsx', import.meta.url), 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+}).outputText
+new Function('require', 'exports', profileCode)(name => name === '@/components/LiveStatNumber'
+  ? { LiveStatNumber: () => createElement('span', null, '0') } : require(name), profile)
 const exports = {}
 const code = ts.transpileModule(readFileSync(new URL('../components/PublicImpactPage.tsx', import.meta.url), 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
@@ -18,6 +24,7 @@ new Function('require', 'exports', code)(name => {
   if (name === '@/components/SectionPreviewContext') return { useSectionPreview: () => false }
   if (name === '@/components/SectionNavigation') return { SectionNavigation: () => null, SectionSwipeContent: ({ children }) => children }
   if (name === '@/components/LiveStatNumber') return { LiveStatNumber: () => createElement('span', null, '0') }
+  if (name === '@/components/ImpactProfile') return profile
   if (name.startsWith('@/components/')) return { [name.split('/').at(-1)]: () => null }
   return require(name)
 }, exports)
@@ -48,4 +55,36 @@ test('admin ERAS editor retains the original design with Arcade mode enabled glo
   assert.match(html, /max-w-6xl/)
   assert.match(html, /lg:grid-cols-/)
   assert.match(html, /Refresh activity/)
+  assert.doesNotMatch(html, /impact-profile-title|impact-metrics/)
+})
+
+test('public ERAS presents a coherent project profile with semantic metrics and ordered geography', () => {
+  const html = renderToStaticMarkup(createElement(exports.PublicImpactPage))
+  assert.match(html, /<h1[^>]*>About Orthodle<\/h1>/)
+  assert.match(html, /<dl class="impact-metrics">/)
+  assert.equal((html.match(/class="impact-metric-label"/g) || []).length, 5)
+  assert.equal((html.match(/class="impact-metric-value font-serif"/g) || []).length, 5)
+  assert.equal((html.match(/class="impact-city-rank font-serif"/g) || []).length, 6)
+  assert.match(html, /href="mailto:contact@orthodle.com"/)
+  assert.ok(html.indexOf('Live snapshot') < html.indexOf('Top user zones'))
+  assert.ok(html.indexOf('Top user zones') < html.indexOf('impact-contact'))
+  assert.match(html, /<div class="impact-details"><section class="impact-geography"/)
+  assert.match(html, /For content ideas or feedback:/)
+})
+
+test('the profile uses a shared number style and theme variables without changing refresh behavior', () => {
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
+  const profileCSS = css.slice(css.indexOf('/* ERAS is a project profile'), css.indexOf('/* Archive calendar:'))
+  assert.match(profileCSS, /\.impact-metric-value\s*\{[^}]*font-size: 32px;[^}]*font-weight: 700;/)
+  assert.match(profileCSS, /\.impact-metric\s*\{[^}]*align-items: center;[^}]*text-align: center;/)
+  assert.doesNotMatch(profileCSS, /\.impact-metric:last-child[^}]*flex-direction: row/)
+  assert.match(profileCSS, /grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/)
+  assert.match(profileCSS, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/)
+  assert.match(profileCSS, /grid-template-rows: repeat\(3, auto\);\s*grid-auto-flow: column;/)
+  assert.match(profileCSS, /background: var\(--card-strong\)/)
+  assert.match(profileCSS, /\.impact-details\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(0, \.9fr\);/)
+  assert.match(profileCSS, /\.impact-cities\s*\{[^}]*grid-template-columns: repeat\(2, minmax\(0, max-content\)\);/)
+  assert.doesNotMatch(profileCSS, /\.impact-contact\s*\{[^}]*border-top:/)
+  const presentation = readFileSync(new URL('../components/ImpactProfile.tsx', import.meta.url), 'utf8')
+  assert.doesNotMatch(presentation, /fetch\(|useEffect|setInterval|setTimeout/)
 })

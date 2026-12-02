@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { RefreshCw } from 'lucide-react'
 import type { ExampleSnapshot } from '@/lib/impact-examples'
 import { ImpactExamples } from '@/components/ImpactExamples'
+import { ImpactProfile } from '@/components/ImpactProfile'
 import { useImpactStats, type ImpactStats } from '@/hooks/useImpactStats'
 import { Header } from '@/components/Header'
 import { LiveStatNumber } from '@/components/LiveStatNumber'
@@ -155,7 +156,14 @@ export function PublicImpactPage({ adminMode = false, initialExamples = null }: 
           </div>
         ) : null}
 
-        <div className={adminMode ? 'rounded-[28px] border border-[#e7e1d6] bg-white px-3 py-4 shadow-[0_14px_34px_rgba(16,32,24,0.06)] sm:px-7 sm:py-7' : ''}>
+        {!adminMode ? (
+          <div className="impact-public-layout">
+            <ImpactProfile aboutText={aboutText} metrics={statCards} loading={loading || !loadedMetrics}
+              topCities={displayedTopCities} statsError={statsError} />
+            <ImpactExamples initialExamples={initialExamples} />
+          </div>
+        ) : (
+        <div className="rounded-[28px] border border-[#e7e1d6] bg-white px-3 py-4 shadow-[0_14px_34px_rgba(16,32,24,0.06)] sm:px-7 sm:py-7">
           <div className={adminMode ? 'grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start' : 'grid min-w-0 gap-6'}>
             <div className="min-w-0">
               <div className={adminMode ? 'max-w-2xl space-y-3' : 'space-y-3'}>
@@ -295,8 +303,9 @@ export function PublicImpactPage({ adminMode = false, initialExamples = null }: 
           </div>
           <ImpactExamples adminMode={adminMode} initialExamples={initialExamples} />
         </div>
+        )}
 
-        <div className="mt-5 flex flex-wrap justify-center gap-2">
+        <div className={adminMode ? 'mt-5 flex flex-wrap justify-center gap-2' : 'impact-actions'}>
           <Link
             href="/"
             className="inline-flex h-10 items-center justify-center rounded-[10px] bg-[#1f6448] px-4 text-[12px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_8px_18px_rgba(31,100,72,0.18)] transition hover:bg-[#18543c]"
