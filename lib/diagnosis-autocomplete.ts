@@ -16,3 +16,13 @@ export function getDiagnosisAutocompleteLabels(
   }
   return [...labels.values()]
 }
+
+export function getAlternativeAcceptedAnswers(
+  answer: string | null | undefined,
+  synonyms: string[] | null | undefined
+) {
+  const canonical = normalizeAnswer(answer || '')
+  return getDiagnosisAutocompleteLabels(answer, synonyms).filter(
+    label => normalizeAnswer(label) !== canonical && !label.startsWith('__')
+  )
+}

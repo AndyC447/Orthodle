@@ -25,6 +25,7 @@ import {
 import { Header } from '@/components/Header'
 import { ClueProgress } from '@/components/ClueProgress'
 import { GuessHistory } from '@/components/GuessHistory'
+import { AcceptedAnswers } from '@/components/AcceptedAnswers'
 import { StreakRewards } from '@/components/StreakRewards'
 import { prepareSoundEffects, playSoundEffect } from '@/lib/sound-effects'
 import { getDiagnosisAutocompleteLabels } from '@/lib/diagnosis-autocomplete'
@@ -5254,6 +5255,9 @@ function PlayPageContent() {
                     <h3 className="mt-2 font-serif text-[23px] font-bold leading-tight tracking-[-0.04em] text-white sm:text-[29px]">
                       {dailyCase.answer}
                     </h3>
+                    {!isChoiceQuestionCase(dailyCase) && (
+                      <AcceptedAnswers answer={dailyCase.answer} synonyms={dailyCase.synonyms} />
+                    )}
                     {onTodayCard && levelStreak >= 1 && (
                       <div className={`orthodle-streak-chip mt-2 inline-flex items-center justify-center gap-1.5 border border-[#f0c247]/40 bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-[#f7df95] ${showStreakIgnition ? 'orthodle-streak-ignite' : levelStreak >= 1 ? 'orthodle-streak-ember' : ''}`}>
                         <span aria-hidden="true">🔥</span>
