@@ -88,3 +88,35 @@ test('missing or malformed saved views open normally without an automatic scroll
     assert.deepEqual(h.scrolls, [])
   }
 })
+
+test('the calendar precedes the compact browse controls and selected cases', () => {
+  const all = nodes(harness(undefined, { loaded: true }).mount())
+  const calendar = all.findIndex(node => node.props?.className?.includes('archive-calendar-shell'))
+  const controls = all.findIndex(node => node.props?.['aria-label'] === 'Browse archive')
+  const selected = all.findIndex(node => node.props?.['aria-label'] === 'Cases for selected day')
+  assert.ok(calendar >= 0 && controls > calendar && selected > controls)
+  const source = readFileSync(new URL('../app/archive/page.tsx', import.meta.url), 'utf8')
+  assert.doesNotMatch(source, /Pick a day and explore its cases/)
+  assert.doesNotMatch(source, /Select a day to see its cases/)
+  const toolbar = all[controls]
+  const children = nodes(toolbar)
+  assert.ok(children.some(node => node.tag === 'input' && node.props.type === 'search'))
+  assert.ok(children.some(node => node.tag === 'select' && node.props.value === 'all'))
+  assert.ok(children.some(node => node.props?.children === 'Surprise me'))
+})
+
+test('relocated search, category and clear controls still filter the calendar', () => {
+  const h = harness(undefined, { loaded: true })
+  let all = nodes(h.mount())
+  all.find(node => node.tag === 'input' && node.props.type === 'search').props.onChange({ target: { value: 'not-a-match' } })
+  all = nodes(h.render())
+  assert.ok(all.some(node => node.props?.children === 'No matching cases this month'))
+  all.find(node => node.props?.children === 'Clear filters').props.onClick()
+  all = nodes(h.render())
+  assert.equal(all.find(node => node.tag === 'input' && node.props.type === 'search').props.value, '')
+  all.find(node => node.tag === 'select' && node.props.value === 'all').props.onChange({ target: { value: 'Sports' } })
+  all = nodes(h.render())
+  assert.ok(all.some(node => node.tag === 'select' && node.props.value === 'Sports'))
+  assert.ok(all.some(node => node.props?.href === '/?case=older&date=2026-10-12&level=med_student'))
+  assert.deepEqual(h.scrolls, [])
+})

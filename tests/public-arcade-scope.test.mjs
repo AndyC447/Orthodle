@@ -75,7 +75,7 @@ test('public ERAS presents a coherent project profile with semantic metrics and 
 test('the profile uses a shared number style and theme variables without changing refresh behavior', () => {
   const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
   const profileCSS = css.slice(css.indexOf('/* ERAS is a project profile'), css.indexOf('/* Archive calendar:'))
-  assert.match(profileCSS, /\.impact-metric-value\s*\{[^}]*font-size: 32px;[^}]*font-weight: 700;/)
+  assert.match(profileCSS, /\.impact-metric-value\s*\{[^}]*font-size: 24px;[^}]*font-weight: 700;/)
   assert.match(profileCSS, /\.impact-metric\s*\{[^}]*align-items: center;[^}]*text-align: center;/)
   assert.doesNotMatch(profileCSS, /\.impact-metric:last-child[^}]*flex-direction: row/)
   assert.match(profileCSS, /grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/)

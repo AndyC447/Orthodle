@@ -245,29 +245,11 @@ export default function ArchivePage() {
       {!isPreview && <Header />}
       {!isPreview && <SectionNavigation active="/archive" />}
       <SectionSwipeContent path="/archive">
-      <section className="public-page-shell mx-auto max-w-[1080px] px-3 py-6 sm:px-6 sm:py-9">
-        <div className="public-page-header mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div><h1 className="public-page-title font-serif text-3xl font-bold sm:text-4xl">Archives</h1>
-            <p className="public-body mt-1 text-sm text-[#637268] sm:mt-2">Pick a day and explore its cases. Daily, anatomy, and classification questions are all here.</p></div>
-          {surpriseTarget && <Link onClick={rememberArchiveSpot} className={`${buttonClass} archive-surprise`} href={`/?case=${surpriseTarget.id}&date=${surpriseTarget.case_date}&level=${surpriseTarget.level}`}>Surprise me</Link>}
+      <section className="public-page-shell mx-auto w-full max-w-[700px] px-4 pb-6 sm:px-0 sm:pb-9">
+        <div className="public-page-header mb-3">
+          <h1 className="public-page-title font-serif text-[22px] font-bold sm:text-[26px]">Archives</h1>
         </div>
-        <div className="mb-4 grid gap-3 sm:mb-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-          <label className="public-label grid gap-1.5 text-sm font-semibold">Search cases
-            <input className="archive-control rounded-xl border px-3 py-2 font-normal" type="search" placeholder="Diagnosis or category" value={answerQuery} onChange={event => setAnswerQuery(event.target.value)} />
-          </label>
-          <label className="public-label grid gap-1.5 text-sm font-semibold">Category
-            <select className="archive-control rounded-xl border px-3 py-2 font-normal" value={selectedCategory} onChange={event => setSelectedCategory(event.target.value)}>
-              <option value="all">All categories</option>
-              {categoryOptions.map(option => <option key={option} value={option}>{formatCategoryLabel(option)}</option>)}
-            </select>
-          </label>
-          {hasActiveFilters && <button className={buttonClass} onClick={() => { setSelectedCategory('all'); setAnswerQuery('') }}>Clear filters</button>}
-        </div>
-        {hasOlderBonus && <label className="mb-4 inline-flex min-h-[32px] items-center gap-2 text-sm text-[#637268]">
-          <input type="checkbox" checked={showOlderBonus} onChange={event => { setShowOlderBonus(event.target.checked); setSelectedCategory('all') }} />
-          Older bonus cases
-        </label>}
-        {loadError ? <p role="alert" className="py-8">{loadError}</p> : loading ? <p role="status" className="py-8">Loading archive…</p> : <>
+        {loadError ? <p role="alert" className="py-8">{loadError}</p> : loading ? <p role="status" className="py-8">Loading archive…</p> : (
           <div className="archive-calendar-shell rounded-2xl border p-2 sm:p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-1">
               <h2 className="public-section-title font-serif text-xl font-bold sm:text-2xl" aria-live="polite">{monthTitle}</h2>
@@ -282,7 +264,6 @@ export default function ArchivePage() {
             <div className="mb-4 flex flex-wrap gap-x-4 gap-y-2 px-1 text-xs">
               <span className="flex items-center gap-2"><span className="archive-swatch archive-available" />Pending</span>
               <span className="flex items-center gap-2"><span className="archive-swatch archive-completed" />Completed</span>
-              <span className="text-[#637268]">Select a day to see its cases</span>
             </div>
             <div className="grid grid-cols-7 gap-1 sm:gap-2">
               {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day => <div key={day} className="py-2 text-center text-[11px] font-semibold text-[#637268] sm:text-sm">{day}</div>)}
@@ -302,7 +283,32 @@ export default function ArchivePage() {
               })}
             </div>
           </div>
-          <section className="public-section mt-6" aria-label="Cases for selected day" aria-live="polite">
+        )}
+        <div className="archive-browse-controls mt-3 space-y-2.5" role="group" aria-label="Browse archive">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+            <label className="public-label grid min-w-0 gap-1 text-[11px] font-semibold">Search cases
+              <input className="archive-control w-full min-w-0 rounded-xl border px-3 py-2 font-normal" type="search" aria-label="Search cases" placeholder="Search archive" value={answerQuery} onChange={event => setAnswerQuery(event.target.value)} />
+            </label>
+            <label className="public-label grid min-w-0 gap-1 text-[11px] font-semibold">Category
+              <select aria-label="Category" className="archive-control w-full min-w-0 rounded-xl border px-3 py-2 font-normal" value={selectedCategory} onChange={event => setSelectedCategory(event.target.value)}>
+                <option value="all">All categories</option>
+                {categoryOptions.map(option => <option key={option} value={option}>{formatCategoryLabel(option)}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            {hasOlderBonus && <label className="inline-flex min-h-[44px] items-center gap-2 text-[12px] text-[#637268]">
+              <input type="checkbox" checked={showOlderBonus} onChange={event => { setShowOlderBonus(event.target.checked); setSelectedCategory('all') }} />
+              Older bonus cases
+            </label>}
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {hasActiveFilters && <button className={buttonClass} onClick={() => { setSelectedCategory('all'); setAnswerQuery('') }}>Clear filters</button>}
+              {surpriseTarget && <Link onClick={rememberArchiveSpot} className="orthodle-primary-button archive-surprise inline-flex min-h-[44px] items-center justify-center rounded-xl px-3 py-2 text-[12px] font-semibold" href={`/?case=${surpriseTarget.id}&date=${surpriseTarget.case_date}&level=${surpriseTarget.level}`}>Surprise me</Link>}
+            </div>
+          </div>
+        </div>
+        {!loading && !loadError && (
+          <section className="public-section mt-5" aria-label="Cases for selected day" aria-live="polite">
             {activeDate ? <>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="public-section-title font-serif text-xl font-bold">{formatDate(activeDate)}</h2><span className="public-body text-sm text-[#637268]">Choose a case to play or revisit</span></div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{activeCases.map(item => <Link key={item.id} onClick={rememberArchiveSpot} href={`/?case=${item.id}&date=${item.case_date}&level=${item.level}`} className={`public-card archive-case rounded-xl border p-4 ${completed(item) ? 'archive-completed' : 'archive-available'}`}>
@@ -313,7 +319,7 @@ export default function ArchivePage() {
             </> : <div className="py-5"><h2 className="font-semibold">{hasActiveFilters ? 'No matching cases this month' : 'No archived cases this month'}</h2><p className="mt-1 text-sm text-[#637268]">{hasActiveFilters ? 'Try another month or clear your filters.' : 'Choose an earlier month to explore previous cases.'}</p></div>}
             {hasActiveFilters && <div className="mt-4 flex flex-wrap items-center gap-2 text-sm"><span>{filteredCases.length} matching cases across the archive.</span>{Array.from(new Set(groupedDates.map(group => group.date.slice(0,7)))).filter(value => value !== month).map(value => <button key={value} className={buttonClass} onClick={() => setMonth(value)}>{new Date(`${value}-01T12:00:00`).toLocaleDateString('en-US',{month:'short',year:'numeric'})}</button>)}</div>}
           </section>
-        </>}
+        )}
       </section>
       </SectionSwipeContent>
       {!isPreview && <PublicFooter />}
