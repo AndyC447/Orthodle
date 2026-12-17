@@ -48,13 +48,6 @@ export default function StatsPage() {
       window.removeEventListener('focus', refreshStats)
     }
   }, [])
-  const streakLine =
-    !statsSnapshot || statsSnapshot.currentStreak <= 0
-      ? 'No active streak yet'
-      : statsSnapshot.currentStreak === 1
-        ? '🔥 1-day streak started'
-        : `🔥 ${statsSnapshot.currentStreak}-day streak alive`
-
   const maxDistribution = Math.max(
     1,
     ...Object.values(statsSnapshot?.guessDistribution || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 })
@@ -86,17 +79,10 @@ export default function StatsPage() {
       <section className="public-page-shell mx-auto max-w-5xl px-3 pb-1 pt-3 sm:px-6 sm:pt-6">
         <div className="night-surface overflow-hidden rounded-[24px] border border-[#ebe5db] bg-white shadow-[0_10px_24px_rgba(16,32,24,0.04)] sm:rounded-[28px]">
           <div className="public-card p-2.5 sm:p-4 md:p-5">
-            <div>
-              <div className="px-2 text-center sm:px-16">
-                <h1 className="public-page-title font-serif text-[22px] font-bold leading-tight tracking-[-0.03em] text-[#102018] sm:text-[28px]">
-                  Your daily performance
-                </h1>
-                <div className="mt-2">
-                  <span className="orthodle-stats-streak-ember orthodle-streak-chip inline-flex items-center justify-center border border-[#e7d7b6] bg-[#fff8eb] px-3 py-1 text-[12px] font-semibold text-[#102018] shadow-[0_8px_20px_rgba(137,103,44,0.08)] sm:text-[13px]">
-                    {streakLine}
-                  </span>
-                </div>
-              </div>
+            <div className="px-2 text-center sm:px-16">
+              <h1 className="public-page-title font-serif text-[22px] font-bold leading-tight tracking-[-0.03em] text-[#102018] sm:text-[28px]">
+                Your stats
+              </h1>
             </div>
 
             <div className="mt-3 space-y-3 sm:mt-5 sm:space-y-4">
@@ -124,7 +110,6 @@ export default function StatsPage() {
                             className={`flex h-full items-center justify-end rounded-full bg-gradient-to-r px-2 text-[10px] font-bold text-white transition-[width] duration-500 sm:px-2.5 sm:text-[11px] ${distributionColors[guessNumber as keyof typeof distributionColors]}`}
                             style={{ width }}
                           >
-                            {count > 0 ? count : ''}
                           </div>
                         </div>
                         <div className="text-right text-[11px] font-semibold text-[#637268]">
@@ -225,39 +210,6 @@ export default function StatsPage() {
           </div>
         </div>
       </section>
-      <style jsx global>{`
-        @keyframes orthodle-stats-ember-shimmer {
-          0% {
-            background-position: 180% 0;
-          }
-          100% {
-            background-position: -120% 0;
-          }
-        }
-
-        .orthodle-stats-streak-ember {
-          position: relative;
-          overflow: hidden;
-        }
-
-        .orthodle-stats-streak-ember::after {
-          content: '';
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-          background-image: linear-gradient(
-            110deg,
-            rgba(255, 255, 255, 0) 0%,
-            rgba(255, 255, 255, 0) 34%,
-            rgba(240, 194, 71, 0.22) 50%,
-            rgba(255, 255, 255, 0) 66%,
-            rgba(255, 255, 255, 0) 100%
-          );
-          background-repeat: no-repeat;
-          background-size: 220% 100%;
-          animation: orthodle-stats-ember-shimmer 3s linear infinite;
-        }
-      `}</style>
       <PublicFooter />
     </main>
   )

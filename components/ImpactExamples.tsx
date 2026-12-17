@@ -128,7 +128,7 @@ export function ImpactExamples({ adminMode = false, initialExamples = null }: { 
                 <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={`h-4 w-4 shrink-0 transition-transform ${activeCaseId === item.id ? 'rotate-90' : ''}`}>
                   <path d="m7 4 6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                {label}
+                {adminMode ? label : label.replace(/ example$/i, '')}
               </button>
             </h3>
             <div id={`example-player-${key}`} role="region" aria-labelledby={`example-toggle-${key}`} hidden={activeCaseId !== item.id} className="mt-2 sm:mt-4">

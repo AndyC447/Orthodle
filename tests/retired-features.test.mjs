@@ -21,6 +21,7 @@ test('retired pages redirect bookmarks to the remaining tools', () => {
     ['../app/admin/case-stats/page.tsx', '/admin'],
     ['../app/admin/surveys/page.tsx', '/admin'],
     ['../app/study/page.tsx', '/archive'],
+    ['../app/about/page.tsx', '/impact'],
   ]) {
     let destination
     load(path, { 'next/navigation': { redirect: value => { destination = value } } }).default()

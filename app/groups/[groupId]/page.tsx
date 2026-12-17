@@ -895,8 +895,8 @@ export default function GroupDetailPage() {
                       {formatMemberCount(aggregate.members.length)}
                     </div>
                   </div>
-                  <label className="mt-3 block text-xs font-semibold text-[#637268]">Find a teammate
-                    <input type="search" value={memberSearch} onChange={event => setMemberSearch(event.target.value)} placeholder="Search member names" className="mt-1 w-full rounded-xl border border-[#ded7ca] bg-white px-3 py-2 text-sm text-[#102018]" />
+                  <label className="mt-3 block text-xs font-semibold text-[#637268]"><span className="sr-only">Find a teammate</span>
+                    <input type="search" value={memberSearch} onChange={event => setMemberSearch(event.target.value)} placeholder="Search member names" className="w-full rounded-xl border border-[#ded7ca] bg-white px-3 py-2 text-sm text-[#102018]" />
                   </label>
                   {memberSearch && !aggregate.memberStats.some(entry => entry.member.display_name.toLowerCase().includes(memberSearch.trim().toLowerCase())) && <p role="status" className="mt-3 text-sm text-[#637268]">No teammates match that name.</p>}
                   <div className="mt-3 space-y-2">

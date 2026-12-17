@@ -69,7 +69,7 @@ test('public ERAS presents a coherent project profile with semantic metrics and 
   assert.ok(html.indexOf('Live snapshot') < html.indexOf('Top user zones'))
   assert.ok(html.indexOf('Top user zones') < html.indexOf('impact-contact'))
   assert.match(html, /<div class="impact-details"><section class="impact-geography"/)
-  assert.match(html, /For content ideas or feedback:/)
+  assert.doesNotMatch(html, /For content ideas or feedback:/)
 })
 
 test('the profile uses a shared number style and theme variables without changing refresh behavior', () => {

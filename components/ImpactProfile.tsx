@@ -50,7 +50,6 @@ export function ImpactProfile({ aboutText, metrics, loading, topCities, statsErr
 
         <footer className="impact-contact">
           <h2 className="impact-contact-label">Contact</h2>
-          <p>For content ideas or feedback:</p>
           <a href="mailto:contact@orthodle.com">contact@orthodle.com</a>
         </footer>
       </div>

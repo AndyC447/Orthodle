@@ -3879,13 +3879,8 @@ export default function GroupsPage() {
       ) : null}
 
       <section className="public-page-shell mx-auto max-w-[1040px] px-3 py-4 sm:px-6 sm:py-7">
-        <div className="public-page-header groups-page-heading mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="public-page-title font-serif text-[28px] font-bold tracking-tight text-[#102018] sm:text-[34px]">{activeGroupsTab === 'home' ? 'Groups' : activeGroupsTab === 'my-group' ? (isViewingOwnGroup ? 'Your team' : 'Team overview') : 'Your profile'}</h1>
-            <p className="public-body mt-1 max-w-xl text-[14px] leading-6 text-[#637268]">{activeGroupsTab === 'home' ? 'Learn together. Build a streak. See how your team stacks up.' : activeGroupsTab === 'my-group' ? 'Your members, progress, and weekly achievements in one place.' : 'Make it yours, track your progress, and keep your account connected.'}</p>
-          </div>
-          {viewerGroup && activeGroupsTab === 'home' && <button type="button" onClick={() => handleGroupsTabChange('my-group')} className="orthodle-groups-button orthodle-groups-button-primary">Open my group →</button>}
-        </div>
+        <h1 className="sr-only">{activeGroupsTab === 'home' ? 'Groups' : activeGroupsTab === 'my-group' ? (isViewingOwnGroup ? 'Your team' : 'Team overview') : 'Your profile'}</h1>
+        {viewerGroup && activeGroupsTab === 'home' && <div className="mb-3 flex justify-end"><button type="button" onClick={() => handleGroupsTabChange('my-group')} className="orthodle-groups-button orthodle-groups-button-primary">Open my group →</button></div>}
         {showJoinPanel ? (
           <section id="groups-membership-form" aria-label="Group membership" className="orthodle-groups-card mt-5 scroll-mt-24 px-4 py-4">
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
@@ -4147,16 +4142,7 @@ export default function GroupsPage() {
         ) : activeGroupsTab === 'home' ? (
           <div className="space-y-2.5 sm:space-y-3.5">
             {!viewerGroup ? (
-              <section className="orthodle-groups-card p-3 sm:p-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#102018]">
-                      Start your group
-                    </div>
-                    <div className="mt-1 max-w-[470px] text-[12px] leading-5 text-[#637268]">
-                      Join a residency, class, or friend group to unlock member rankings, invite links, and your private team board.
-                    </div>
-                  </div>
+              <section aria-label="Group membership actions" className="orthodle-groups-card p-3 sm:p-4">
                   <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                     <button
                       type="button"
@@ -4179,7 +4165,6 @@ export default function GroupsPage() {
                       Create group
                     </button>
                   </div>
-                </div>
               </section>
             ) : null}
             <div className="grid grid-cols-1 gap-2.5 sm:gap-4 lg:grid-cols-[0.92fr_1.55fr]">
@@ -4333,8 +4318,8 @@ export default function GroupsPage() {
                 </div>
               </div>
 
-              <label className="mt-4 block text-[12px] font-semibold text-[#637268]">Find a group
-                <input type="search" value={groupSearch} onChange={event => setGroupSearch(event.target.value)} placeholder="Search by group name" className="mt-1 w-full rounded-xl border border-[#ded7ca] bg-white px-3 py-2 text-sm text-[#102018]" />
+              <label className="mt-4 block text-[12px] font-semibold text-[#637268]"><span className="sr-only">Find a group</span>
+                <input type="search" value={groupSearch} onChange={event => setGroupSearch(event.target.value)} placeholder="Search by group name" className="w-full rounded-xl border border-[#ded7ca] bg-white px-3 py-2 text-sm text-[#102018]" />
               </label>
               {groupSearch && !leaderboardEntries.some(group => group.name.toLowerCase().includes(groupSearch.trim().toLowerCase())) && <p role="status" className="py-4 text-sm text-[#637268]">No matching groups. Try another name or <button type="button" onClick={() => setGroupSearch('')} className="font-semibold underline">clear your search</button>.</p>}
               <div className="mt-2.5 flex justify-end">
@@ -4847,8 +4832,8 @@ export default function GroupsPage() {
                   <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#102018]">
                     Member leaderboard
                   </div>
-                  <label className="mt-3 block text-xs font-semibold text-[#637268]">Find a teammate
-                    <input type="search" value={memberSearch} onChange={event => setMemberSearch(event.target.value)} placeholder="Search member names" className="mt-1 w-full rounded-xl border border-[#ded7ca] bg-white px-3 py-2 text-sm text-[#102018]" />
+                  <label className="mt-3 block text-xs font-semibold text-[#637268]"><span className="sr-only">Find a teammate</span>
+                    <input type="search" value={memberSearch} onChange={event => setMemberSearch(event.target.value)} placeholder="Search member names" className="w-full rounded-xl border border-[#ded7ca] bg-white px-3 py-2 text-sm text-[#102018]" />
                   </label>
                   {!selectedGroupAggregate.memberStats.some(entry => entry.member.display_name.toLowerCase().includes(memberSearch.trim().toLowerCase())) && memberSearch && <p role="status" className="mt-3 text-sm text-[#637268]">No teammates match that name.</p>}
 

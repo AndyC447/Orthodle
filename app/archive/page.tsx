@@ -308,11 +308,11 @@ export default function ArchivePage() {
         {!loading && !loadError && (
           <section className="public-section mt-5" aria-label="Cases for selected day" aria-live="polite">
             {activeDate ? <>
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="public-section-title font-serif text-xl font-bold">{formatDate(activeDate)}</h2><span className="public-body text-sm text-[#637268]">Choose a case to play or revisit</span></div>
+              <h2 className="public-section-title mb-3 font-serif text-xl font-bold">{formatDate(activeDate)}</h2>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{activeCases.map(item => <Link key={item.id} onClick={rememberArchiveSpot} href={`/?case=${item.id}&date=${item.case_date}&level=${item.level}`} className={`public-card archive-case rounded-xl border p-4 ${completed(item) ? 'archive-completed' : 'archive-available'}`}>
                 <div className="public-label text-xs font-semibold">{toTitleCase(formatLevel(item.level, item.case_date, item).toLowerCase())}</div>
                 <h3 className="public-section-title mt-1 font-serif text-xl font-bold">{formatCategoryLabel(item.category)}</h3>
-                <div className="public-body mt-3 flex items-center justify-between text-sm font-semibold sm:mt-4"><span>{completed(item) ? '✓ Completed · Play again' : 'Pending · Open case'}</span><span aria-hidden="true">→</span></div>
+                <div className="public-body mt-3 flex items-center justify-between text-sm font-semibold sm:mt-4"><span>{completed(item) ? '✓ Completed · Play again' : 'Open case'}</span><span aria-hidden="true">→</span></div>
               </Link>)}</div>
             </> : <div className="py-5"><h2 className="font-semibold">{hasActiveFilters ? 'No matching cases this month' : 'No archived cases this month'}</h2><p className="mt-1 text-sm text-[#637268]">{hasActiveFilters ? 'Try another month or clear your filters.' : 'Choose an earlier month to explore previous cases.'}</p></div>}
             {hasActiveFilters && <div className="mt-4 flex flex-wrap items-center gap-2 text-sm"><span>{filteredCases.length} matching cases across the archive.</span>{Array.from(new Set(groupedDates.map(group => group.date.slice(0,7)))).filter(value => value !== month).map(value => <button key={value} className={buttonClass} onClick={() => setMonth(value)}>{new Date(`${value}-01T12:00:00`).toLocaleDateString('en-US',{month:'short',year:'numeric'})}</button>)}</div>}
