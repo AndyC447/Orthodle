@@ -26,6 +26,7 @@ import { Header } from '@/components/Header'
 import { ClueProgress } from '@/components/ClueProgress'
 import { GuessHistory } from '@/components/GuessHistory'
 import { AcceptedAnswers } from '@/components/AcceptedAnswers'
+import { ChristmasLights } from '@/components/ChristmasTheme'
 import { StreakRewards } from '@/components/StreakRewards'
 import { prepareSoundEffects, playSoundEffect } from '@/lib/sound-effects'
 import { getDiagnosisAutocompleteLabels } from '@/lib/diagnosis-autocomplete'
@@ -4924,6 +4925,7 @@ function PlayPageContent() {
           ) : null}
 
           <div className={`orthodle-panel-shell orthodle-home-card relative z-20 rounded-[24px] border bg-white px-3 py-3 shadow-[0_8px_18px_rgba(16,32,24,0.04)] transition-all duration-300 sm:px-5 sm:py-5 ${isTransitioningLevel ? 'translate-y-1 opacity-85' : 'translate-y-0 opacity-100'} ${showCaseCardSettle ? 'orthodle-case-card-settle' : ''}`}>
+            {!isEmbeddedExample && <ChristmasLights />}
             <div
               className={`${isEmbeddedExample && visibleImages.length > 0 && imageRevealed && !imageHidden ? 'embedded-case-grid' : ''} ${homeSwipeDragging ? '' : 'transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]'}`}
               style={{
@@ -5246,7 +5248,8 @@ function PlayPageContent() {
               }
             >
               <div ref={solvedAnswerHeroRef} className="mt-1">
-                <div className={`relative overflow-hidden rounded-[20px] bg-[radial-gradient(circle_at_50%_22%,rgba(255,214,89,0.18),transparent_26%),linear-gradient(145deg,#0b4d36,#042f22)] px-4 py-4 text-center text-white shadow-[0_12px_28px_rgba(4,47,34,0.16)] sm:px-5 sm:py-5 ${justCompletedRound ? 'orthodle-answer-hero-reveal' : ''}`}>
+                <div className={`orthodle-christmas-answer relative overflow-hidden rounded-[20px] bg-[radial-gradient(circle_at_50%_22%,rgba(255,214,89,0.18),transparent_26%),linear-gradient(145deg,#0b4d36,#042f22)] px-4 py-4 text-center text-white shadow-[0_12px_28px_rgba(4,47,34,0.16)] sm:px-5 sm:py-5 ${justCompletedRound ? 'orthodle-answer-hero-reveal' : ''}`}>
+                  {!isEmbeddedExample && <ChristmasLights />}
                   <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle,#e9b93f_1.4px,transparent_1.4px)] [background-size:32px_32px]" />
                   <div className="relative">
                     <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#f0c247] sm:text-[10px]">

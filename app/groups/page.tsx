@@ -7,6 +7,7 @@ import { Bell, BookOpen, Flame, Info, Menu, Moon, Pencil, Share2, Star, Sun, Tar
 import { GroupIconMark } from '@/components/GroupIconMark'
 import { PublicFooter } from '@/components/PublicFooter'
 import { ArcadeModeToggle } from '@/components/ArcadeModeToggle'
+import { ChristmasLights } from '@/components/ChristmasTheme'
 import {
   DEFAULT_GROUP_SCORING_SETTINGS,
   normalizeGroupScoringSettings,
@@ -759,10 +760,11 @@ function GroupsTopBanner({
     <header className="border-b border-[#e5dfd3] bg-[#f7f4ee]">
       <div className="mx-auto hidden max-w-[760px] items-center gap-4 px-4 py-2 sm:flex sm:px-5">
         <Link href="/" className="text-[#102018]">
-          <span className="flex items-center gap-2">
+          <div className="orthodle-christmas-logo relative flex items-center gap-2">
+            <ChristmasLights variant="logo" />
             <span className="orthodle-wordmark-dot text-[1.05rem]">●</span>
             <span className="orthodle-wordmark">Orthodle</span>
-          </span>
+          </div>
         </Link>
 
         <nav className="flex flex-1 justify-center">
@@ -879,10 +881,11 @@ function GroupsTopBanner({
       <div className="mx-auto max-w-[760px] px-4 py-2 sm:hidden sm:px-5">
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="text-[#102018]">
-            <span className="flex items-center gap-2">
+            <div className="orthodle-christmas-logo relative flex items-center gap-2">
+              <ChristmasLights variant="logo" />
               <span className="orthodle-wordmark-dot text-[1.05rem]">●</span>
               <span className="orthodle-wordmark">Orthodle</span>
-            </span>
+            </div>
           </Link>
 
           <div className="flex items-center gap-2">
