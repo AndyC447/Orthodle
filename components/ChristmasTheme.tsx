@@ -20,14 +20,15 @@ export function ChristmasTheme() {
       {Array.from({ length: 36 }, (_, index) => (
         <span key={index} style={{
           left: `${(index * 47 + 13) % 100}%`,
-          width: `${5 + (index % 5) * 2}px`,
-          height: `${5 + (index % 5) * 2}px`,
+          width: `${7 + (index % 5) * 2}px`,
+          height: `${7 + (index % 5) * 2}px`,
           animationDuration: `${12 + (index % 9)}s`,
           animationDelay: `${-(index * 2.7)}s`,
           '--snow-drift': `${-45 + (index % 7) * 15}px`,
-          '--snow-opacity': 0.25 + (index % 4) * 0.12,
+          '--snow-opacity': 0.5 + (index % 4) * 0.09,
         } as CSSProperties}>
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+            <path className="orthodle-snow-outline" d="M8 1v14M2 4l12 8M2 12l12-8M6 3l2 2 2-2M6 13l2-2 2 2" />
             <path d="M8 1v14M2 4l12 8M2 12l12-8M6 3l2 2 2-2M6 13l2-2 2 2" />
           </svg>
         </span>

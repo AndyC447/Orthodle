@@ -17,9 +17,6 @@
   --christmas-berry: #a82d42;
   --christmas-gold: #d9b65c;
 }
-:root[data-holiday="christmas"]:not([data-arcade="on"]):not([data-theme="dark"]) .home-surface:not(.orthodle-embedded-example) {
-  background: radial-gradient(ellipse at 0 12%, #e4ede4 0, transparent 42%), radial-gradient(ellipse at 100% 0, #f3e4df 0, transparent 38%), linear-gradient(180deg, #fffdf8, #f2eee4);
-}
 :root[data-holiday="christmas"] .home-surface:not(.orthodle-embedded-example) .orthodle-wordmark-dot { color: var(--christmas-berry); }
 :root[data-holiday="christmas"] .home-surface:not(.orthodle-embedded-example) .orthodle-primary-button {
   background: linear-gradient(180deg, #b93c50, #a82d42 45%, #842134) !important;
@@ -64,16 +61,16 @@
   z-index: 55;
   overflow: hidden;
   pointer-events: none;
-  color: #fff;
+  color: #fffdf8;
 }
 .orthodle-snowfall span {
   position: absolute;
   top: -20px;
   opacity: 0;
-  filter: drop-shadow(0 0 1px #577c9280);
   animation: orthodle-snowfall linear infinite both;
 }
 .orthodle-snowfall svg { display: block; width: 100%; height: 100%; }
+.orthodle-snowfall .orthodle-snow-outline { stroke: #8296a2; stroke-width: 3; stroke-linecap: round; opacity: 0.8; }
 .orthodle-snowfall[data-paused="true"] span { animation-play-state: paused; }
 @keyframes orthodle-snowfall {
   0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }

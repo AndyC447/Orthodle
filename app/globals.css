@@ -358,6 +358,14 @@ textarea::placeholder {
     linear-gradient(180deg, #fffdf9 0%, #f5f0e7 100%);
 }
 
+/* Keep public pages on one paper color without changing dark or Arcade themes. */
+:root:not([data-theme="dark"]):not([data-arcade="on"]) .app-surface[data-arcade-surface] {
+  background: var(--bg);
+}
+:root:not([data-theme="dark"]):not([data-arcade="on"]) .app-surface[data-arcade-surface]::before {
+  display: none;
+}
+
 .orthodle-page-frame {
   display: flex;
   flex-direction: column;

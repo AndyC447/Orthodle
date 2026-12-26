@@ -83,6 +83,7 @@ test('holiday decoration is text-free, noninteractive, and excluded from embedde
   const snowfall = renderToStaticMarkup(createElement(module.ChristmasTheme))
   assert.match(snowfall, /class="orthodle-snowfall" aria-hidden="true"/)
   assert.equal((snowfall.match(/<svg /g) || []).length, 36)
+  assert.equal((snowfall.match(/class="orthodle-snow-outline"/g) || []).length, 36)
   assert.doesNotMatch(snowfall, /button|tabindex/)
   assert.equal((logo.match(/<span /g) || []).length, 6)
   assert.match(logo, /class="orthodle-christmas-logo-lights" aria-hidden="true"/)
@@ -147,4 +148,24 @@ test('holiday confetti preserves shared origin, density and staggered timing in 
       rule.walkDecls(decl => assert.ok(!['top', 'left', 'animation-name', 'animation-duration', 'animation-delay'].includes(decl.prop)))
     }
   })
+})
+
+test('regular public pages use solid cream without holiday washes or paper overlays', () => {
+  const css = postcss.parse(read('../app/globals.css'))
+  const selector = ':root:not([data-theme="dark"]):not([data-arcade="on"]) .app-surface[data-arcade-surface]'
+  let background, overlay
+  css.walkRules(selector, rule => { background = rule.nodes.find(node => node.prop === 'background')?.value })
+  css.walkRules(`${selector}::before`, rule => { overlay = rule.nodes.find(node => node.prop === 'display')?.value })
+  assert.equal(background, 'var(--bg)')
+  assert.equal(overlay, 'none')
+  const holiday = postcss.parse(read('../app/christmas.css'))
+  holiday.walkRules(rule => {
+    if (rule.selector.endsWith('.home-surface:not(.orthodle-embedded-example)')) {
+      assert.equal(rule.nodes.some(node => node.prop === 'background'), false)
+    }
+  })
+  let outline
+  holiday.walkRules('.orthodle-snowfall .orthodle-snow-outline', rule => { outline = rule })
+  assert.ok(outline.nodes.some(node => node.prop === 'stroke' && node.value === '#8296a2'))
+  assert.ok(outline.nodes.some(node => node.prop === 'stroke-width' && node.value === '3'))
 })
