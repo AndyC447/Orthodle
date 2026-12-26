@@ -8,6 +8,7 @@ import { useImageDialog } from '@/hooks/useImageDialog'
 import { normalizeCaseCategory } from '@/lib/case-category'
 import { AnswerSpecificityBadge } from '@/components/AnswerSpecificity'
 import { Suspense } from 'react'
+import { createPortal } from 'react-dom'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -216,16 +217,14 @@ const IMAGE_MEASUREMENT_ENABLED = false
 const LAUNCH_DATE = '2026-04-27'
 const SURGICAL_ANATOMY_LAUNCH_DATE = '2026-05-14'
 
-const confettiPieces = Array.from({ length: 44 }, (_, index) => ({
+const CONFETTI_LIFETIME_MS = 5100
+const confettiPieces = Array.from({ length: 180 }, (_, index) => ({
   id: index,
-  left: 6 + ((index * 11) % 88),
-  top: 4 + ((index * 7) % 14),
-  burstX: -220 + (index % 11) * 44,
-  burstY: 85 + (index % 7) * 22,
+  left: ((index * 47) % 180) / 1.8,
   driftX: -110 + (index % 13) * 18,
-  delay: (index % 12) * 0.022,
-  duration: 1.55 + (index % 6) * 0.14,
-  rotation: -160 + (index % 17) * 20,
+  delay: Math.floor(index / 60) * 0.42 + (index % 10) * 0.035,
+  duration: 2.6 + (index % 8) * 0.14,
+  rotation: (index % 2 === 0 ? 1 : -1) * (360 + (index % 7) * 90),
   color: ['#1f7a4d', '#c76b3a', '#ead9b7', '#315f4d', '#f6efe1', '#efbf48'][index % 6],
   size: index % 7 === 0 ? 7 : index % 4 === 0 ? 12 : index % 3 === 0 ? 14 : 10,
   shape: index % 5 === 0 ? 'circle' : index % 4 === 0 ? 'diamond' : index % 3 === 0 ? 'bar' : 'pill',
@@ -478,6 +477,7 @@ function PlayPageContent() {
   const solvedCardRef = useRef<HTMLDivElement | null>(null)
   const solvedAnswerHeroRef = useRef<HTMLDivElement | null>(null)
   const confettiTimeoutRef = useRef<number | null>(null)
+  const confettiFrameRef = useRef<number | null>(null)
   const imageViewerChromeTimeoutRef = useRef<number | null>(null)
   const lastConfettiAtRef = useRef<number>(0)
   const streakIgnitionTimeoutRef = useRef<number | null>(null)
@@ -580,6 +580,11 @@ function PlayPageContent() {
 
   useLayoutEffect(() => {
     setLevelTitles(readCachedLevelTitles())
+  }, [])
+
+  useEffect(() => () => {
+    if (confettiTimeoutRef.current !== null) window.clearTimeout(confettiTimeoutRef.current)
+    if (confettiFrameRef.current !== null) window.cancelAnimationFrame(confettiFrameRef.current)
   }, [])
 
   useEffect(() => {
@@ -1302,6 +1307,7 @@ function PlayPageContent() {
 
   function triggerConfetti() {
     if (typeof window === 'undefined') return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || isEmbeddedExample) return
     const now = window.performance.now()
     if (now - lastConfettiAtRef.current < 2200) return
     lastConfettiAtRef.current = now
@@ -1312,12 +1318,14 @@ function PlayPageContent() {
     }
 
     setShowConfetti(false)
-    requestAnimationFrame(() => {
+    if (confettiFrameRef.current !== null) window.cancelAnimationFrame(confettiFrameRef.current)
+    confettiFrameRef.current = window.requestAnimationFrame(() => {
+      confettiFrameRef.current = null
       setShowConfetti(true)
       confettiTimeoutRef.current = window.setTimeout(() => {
         setShowConfetti(false)
         confettiTimeoutRef.current = null
-      }, 2100)
+      }, CONFETTI_LIFETIME_MS)
     })
   }
 
@@ -3924,26 +3932,21 @@ function PlayPageContent() {
         @keyframes orthodle-confetti-burst {
           0% {
             opacity: 0;
-            transform: translate3d(0, 0, 0) rotate(0deg) scale(0.65);
+            transform: translate3d(0, 0, 0) rotate(0deg);
           }
-          10% {
+          5% {
             opacity: 1;
           }
-          22% {
+          45% {
             opacity: 1;
-            transform: translate3d(calc(var(--burst-x) * 0.72), calc(var(--burst-y) * -0.92), 0) rotate(calc(var(--rotation) * 0.55)) scale(1);
+            transform: translate3d(calc(var(--drift-x) * -0.35), 48vh, 0) rotate(calc(var(--rotation) * 0.45));
           }
-          58% {
-            opacity: 0.96;
-            transform: translate3d(var(--burst-x), calc(var(--burst-y) * -0.35), 0) rotate(calc(var(--rotation) * 1.35)) scale(0.98);
-          }
-          88% {
-            opacity: 0.94;
-            transform: translate3d(calc(var(--burst-x) + (var(--drift-x) * 0.8)), 96vh, 0) rotate(calc(var(--rotation) * 1.95)) scale(0.94);
+          85% {
+            opacity: 1;
           }
           100% {
             opacity: 0;
-            transform: translate3d(calc(var(--burst-x) + var(--drift-x)), 112vh, 0) rotate(calc(var(--rotation) * 2.2)) scale(0.92);
+            transform: translate3d(var(--drift-x), calc(100vh + 60px), 0) rotate(var(--rotation));
           }
         }
 
@@ -4299,13 +4302,13 @@ function PlayPageContent() {
 
         .orthodle-confetti-piece {
           position: absolute;
-          top: calc(var(--piece-top) * 1vh);
+          top: -32px;
           width: 10px;
           height: 18px;
           border-radius: 999px;
           animation-name: orthodle-confetti-burst;
-          animation-timing-function: ease-out;
-          animation-fill-mode: forwards;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
           will-change: transform, opacity;
           box-shadow: 0 0 0 1px rgba(255,255,255,0.16);
         }
@@ -4603,8 +4606,8 @@ function PlayPageContent() {
 
       `}</style>
 
-      {showConfetti && (
-        <div aria-hidden="true" className="orthodle-win-celebration pointer-events-none fixed inset-x-0 -top-[8vh] bottom-[-18vh] z-[60] overflow-hidden">
+      {showConfetti && !isEmbeddedExample && createPortal(
+        <div aria-hidden="true" className="orthodle-win-celebration pointer-events-none fixed inset-0 z-[60] overflow-hidden">
           <div className="orthodle-celebration-glow absolute left-1/2 top-[10vh] h-[220px] w-[220px] -translate-x-1/2 rounded-full" />
           <span className="orthodle-celebration-sparkle absolute left-[26%] top-[16vh] text-[20px] text-[#f0c247]">✦</span>
           <span className="orthodle-celebration-sparkle absolute right-[24%] top-[18vh] text-[16px] text-[#f6e1a1]" style={{ animationDelay: '0.08s' }}>✦</span>
@@ -4615,15 +4618,11 @@ function PlayPageContent() {
               className="orthodle-confetti-piece"
               style={{
                 left: `${piece.left}%`,
-                top: `${piece.top}vh`,
                 backgroundColor: piece.color,
                 animationDelay: `${piece.delay}s`,
                 animationDuration: `${piece.duration}s`,
-                ['--burst-x' as string]: `${piece.burstX}px`,
-                ['--burst-y' as string]: `${piece.burstY}px`,
                 ['--drift-x' as string]: `${piece.driftX}px`,
                 ['--rotation' as string]: `${piece.rotation}deg`,
-                ['--piece-top' as string]: `${piece.top}`,
                 transform:
                   piece.shape === 'diamond'
                     ? `rotate(${piece.rotation}deg)`
@@ -4642,7 +4641,7 @@ function PlayPageContent() {
               }}
             />
           ))}
-        </div>
+        </div>, document.body
       )}
 
       {showTutorial && !isEmbeddedExample && <HowToPlayDialog onDismiss={dismissTutorial} />}

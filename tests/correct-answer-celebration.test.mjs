@@ -36,11 +36,12 @@ test('the celebration uses a transparent glow rather than an opaque popup in eit
 })
 
 test('the win celebration stays decorative and does not intercept image or case interaction', () => {
-  assert.match(source, /\{showConfetti && \(\s*<div aria-hidden="true" className="orthodle-win-celebration pointer-events-none fixed/)
+  assert.match(source, /\{showConfetti && !isEmbeddedExample && createPortal\(\s*<div aria-hidden="true" className="orthodle-win-celebration pointer-events-none fixed inset-0/)
+  assert.match(source, /<\/div>, document.body\s*\)/)
 })
 
 const arcade = postcss.parse(readFileSync(new URL('../app/bone-arcade.css', import.meta.url), 'utf8'))
-const scope = ':root[data-arcade="on"] .bone-arcade[data-arcade-surface] .orthodle-win-celebration'
+const scope = ':root[data-arcade="on"] .orthodle-win-celebration'
 const pixel = `${scope} .orthodle-confetti-piece`
 const value = (selector, property) => {
   let result
@@ -48,23 +49,22 @@ const value = (selector, property) => {
   return result
 }
 
-test('only Arcade uses square pixels and two explosion origins instead of regular falling confetti', () => {
+test('Arcade keeps square pixels without overriding the top-origin shower or timing', () => {
   assert.equal(value(pixel, 'border-radius'), '0')
   assert.equal(value(pixel, 'width'), '6px')
   assert.equal(value(pixel, 'height'), '6px')
   assert.equal(value(pixel, 'background'), 'var(--pixel-confetti-color)')
-  assert.equal(value(pixel, 'animation-name'), 'orthodle-arcade-confetti-burst')
-  assert.equal(value(pixel, 'animation-duration'), '1200ms')
-  assert.equal(value(pixel, 'animation-delay'), '0ms')
-  assert.equal(value(pixel, 'left'), '32%')
-  assert.equal(value(`${pixel}:nth-of-type(even)`, 'left'), '68%')
-  assert.equal(value(`${pixel}:nth-of-type(even)`, '--pixel-confetti-color'), 'var(--arcade-yellow)')
+  for (const property of ['animation-name', 'animation-duration', 'animation-delay', 'left', 'top']) {
+    assert.equal(value(pixel, property), undefined)
+  }
+  assert.equal(value(`${pixel}:nth-of-type(even)`, 'left'), undefined)
+  assert.equal(value(`${pixel}:nth-of-type(even)`, '--pixel-confetti-color'), '#ffd447')
   assert.equal(value(`${scope} :is(.orthodle-celebration-glow, .orthodle-celebration-sparkle)`, 'display'), 'none')
 })
 
-test('pixel bursts animate only transform and opacity, finish invisible and respect reduced motion', () => {
+test('the shared shower animates only transform and opacity, finishes invisible and respects reduced motion', () => {
   let frames
-  arcade.walkAtRules('keyframes', rule => { if (rule.params === 'orthodle-arcade-confetti-burst') frames = rule })
+  css.walkAtRules('keyframes', rule => { if (rule.params === 'orthodle-confetti-burst') frames = rule })
   assert.ok(frames)
   frames.walkDecls(decl => assert.ok(['transform', 'opacity'].includes(decl.prop)))
   assert.equal(frames.nodes.find(frame => frame.selector === '100%').nodes.find(decl => decl.prop === 'opacity').value, '0')
@@ -75,12 +75,25 @@ test('pixel bursts animate only transform and opacity, finish invisible and resp
   assert.ok(reduced.nodes.some(decl => decl.prop === 'animation' && decl.value === 'none' && decl.important))
 })
 
-test('the original celebration and reveal behavior stay in place for regular theme', () => {
-  assert.match(source, /const confettiPieces = Array.from\(\{ length: 44 \}/)
+test('the denser celebration retains answer reveal behavior and cleans up on exit', () => {
+  assert.match(source, /const confettiPieces = Array.from\(\{ length: 180 \}/)
+  assert.match(source, /top: -32px/)
+  assert.match(source, /animation-fill-mode: both/)
+  assert.match(source, /window.cancelAnimationFrame\(confettiFrameRef.current\)/)
   assert.match(source, /animateSolvedAnswerRevealScroll\(window.innerWidth/)
   assert.match(source, /animateQuickTakeawayFollowScroll\(window.innerWidth/)
   assert.match(source, /triggerConfetti\(\)/)
   assert.match(source, /triggerSuccessPulse\(\)/)
   assert.match(source, /piece.shape === 'circle' \? '999px'/)
   assert.doesNotMatch(source, /CorrectAnswerCelebration|orthodle-correct-highlight|orthodle-correct-pixels/)
+})
+
+test('all three confetti waves finish before the overlay is removed', () => {
+  const data = source.slice(source.indexOf('const CONFETTI_LIFETIME_MS'), source.indexOf('const DEFAULT_LEVEL_TAGLINES'))
+  const { pieces, lifetime } = new Function(`${data}; return { pieces: confettiPieces, lifetime: CONFETTI_LIFETIME_MS };`)()
+  assert.equal(pieces.length, 180)
+  assert.equal(new Set(pieces.map(piece => piece.left)).size, 180)
+  assert.ok(Math.min(...pieces.map(piece => piece.left)) < 1)
+  assert.ok(Math.max(...pieces.map(piece => piece.left)) > 99)
+  assert.ok(pieces.every(piece => (piece.delay + piece.duration) * 1000 < lifetime))
 })

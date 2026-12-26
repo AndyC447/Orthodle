@@ -75,11 +75,15 @@ test('holiday decoration is text-free, noninteractive, and excluded from embedde
   const component = ts.transpileModule(read('../components/ChristmasTheme.tsx'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText
-  new Function('require', 'exports', component)(name => name === '@/lib/christmas-theme' ? harness().exports : require(name), module)
+  new Function('require', 'exports', component)(name => name === '@/lib/christmas-theme' ? harness().exports : name === 'next/navigation' ? { usePathname: () => '/' } : require(name), module)
   const html = renderToStaticMarkup(createElement(module.ChristmasLights))
   assert.match(html, /aria-hidden="true"/)
   assert.equal((html.match(/<span /g) || []).length, 12)
   const logo = renderToStaticMarkup(createElement(module.ChristmasLights, { variant: 'logo' }))
+  const snowfall = renderToStaticMarkup(createElement(module.ChristmasTheme))
+  assert.match(snowfall, /class="orthodle-snowfall" aria-hidden="true"/)
+  assert.equal((snowfall.match(/<svg /g) || []).length, 36)
+  assert.doesNotMatch(snowfall, /button|tabindex/)
   assert.equal((logo.match(/<span /g) || []).length, 6)
   assert.match(logo, /class="orthodle-christmas-logo-lights" aria-hidden="true"/)
   assert.doesNotMatch(logo, /button|tabindex|Christmas|Merry/)
@@ -89,7 +93,7 @@ test('holiday decoration is text-free, noninteractive, and excluded from embedde
   css.walkRules(rule => {
     if (rule.selector.startsWith(':root')) {
       assert.ok(rule.selector.includes('[data-holiday="christmas"]'))
-      assert.ok(rule.selector.includes('.home-surface:not(.orthodle-embedded-example)') || rule.selector.includes('.orthodle-christmas-logo'))
+      assert.ok(rule.selector.includes('.home-surface:not(.orthodle-embedded-example)') || rule.selector.includes('.orthodle-christmas-logo') || rule.selector.includes('.orthodle-snowfall') || rule.selector.includes('.orthodle-win-celebration'))
     }
   })
 })
@@ -109,11 +113,11 @@ test('public logos have an out-of-flow strand without changing navigation or adm
   assert.equal(props['pointer-events'], 'none')
 })
 
-test('Christmas burst is bounded, compositor-only, nonblocking and respects reduced motion', () => {
+test('continuous snowfall shares the holiday switch, stays nonblocking and respects reduced motion', () => {
   const css = postcss.parse(read('../app/christmas.css'))
   const motionProperties = new Set()
   css.walkAtRules('keyframes', rule => {
-    assert.equal(rule.params, 'orthodle-christmas-burst')
+    assert.equal(rule.params, 'orthodle-snowfall')
     rule.walkDecls(decl => motionProperties.add(decl.prop))
     assert.ok(rule.nodes.at(-1).nodes.some(decl => decl.prop === 'opacity' && decl.value === '0'))
   })
@@ -121,10 +125,26 @@ test('Christmas burst is bounded, compositor-only, nonblocking and respects redu
   let reduced = false, mobileLimit = false
   css.walkAtRules('media', rule => {
     if (rule.params === '(prefers-reduced-motion: reduce)') rule.walkDecls('display', decl => { reduced ||= decl.value === 'none' && decl.important })
-    if (rule.params === '(max-width: 639px)') rule.walkRules(rule => { mobileLimit ||= rule.selector.includes('nth-of-type(n + 29)') })
+    if (rule.params === '(max-width: 639px)') rule.walkRules(rule => { mobileLimit ||= rule.selector.includes('nth-child(n + 25)') })
   })
   assert.ok(reduced && mobileLimit)
-  assert.match(read('../app/page.tsx'), /confettiPieces = Array.from\(\{ length: 44 \}/)
+  assert.match(read('../app/page.tsx'), /confettiPieces = Array.from\(\{ length: 180 \}/)
   assert.match(read('../app/page.tsx'), /orthodle-win-celebration pointer-events-none fixed/)
-  assert.doesNotMatch(read('../app/christmas.css'), /backdrop-filter|infinite|scroll-behavior|animation:.*bounce/)
+  assert.doesNotMatch(read('../app/christmas.css'), /backdrop-filter|scroll-behavior|animation:.*bounce/)
+  let snow
+  css.walkRules(':root[data-holiday="christmas"] .orthodle-snowfall', rule => { snow = rule })
+  assert.ok(snow.nodes.some(node => node.prop === 'pointer-events' && node.value === 'none'))
+  const component = read('../components/ChristmasTheme.tsx')
+  assert.match(component, /pathname\?\.startsWith\('\/admin'\)/)
+  assert.match(component, /visibilitychange/)
+  assert.doesNotMatch(component, /fetch|supabase|setInterval|requestAnimationFrame/)
+})
+
+test('holiday confetti preserves shared origin, density and staggered timing in both themes', () => {
+  const css = postcss.parse(read('../app/christmas.css'))
+  css.walkRules(rule => {
+    if (rule.selector.includes('.orthodle-confetti-piece')) {
+      rule.walkDecls(decl => assert.ok(!['top', 'left', 'animation-name', 'animation-duration', 'animation-delay'].includes(decl.prop)))
+    }
+  })
 })
