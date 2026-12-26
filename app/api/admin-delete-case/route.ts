@@ -9,15 +9,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 })
     }
 
-    if (!caseId) {
-      return NextResponse.json({ error: 'Missing case id.' }, { status: 400 })
+    if (typeof caseId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(caseId)) {
+      return NextResponse.json({ error: 'Invalid case id.' }, { status: 400 })
     }
 
     const supabaseAdmin = getSupabaseAdmin()
-    const { error } = await supabaseAdmin.from('cases').delete().eq('id', caseId)
+    const { data, error } = await supabaseAdmin.from('cases').delete().eq('id', caseId).select('id')
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+
+    if (!data?.length) {
+      return NextResponse.json({ error: 'Case not found. Refresh the schedule and try again.' }, { status: 404 })
     }
 
     return NextResponse.json({ ok: true })

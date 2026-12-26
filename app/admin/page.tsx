@@ -576,6 +576,8 @@ export default function AdminPage() {
   const [casesLoading, setCasesLoading] = useState(true)
   const [casesLoaded, setCasesLoaded] = useState(false)
   const [casesError, setCasesError] = useState('')
+  const [deletingCaseId, setDeletingCaseId] = useState<string | null>(null)
+  const caseDeleteInProgress = useRef(false)
   const caseLoadSequence = useRef(0)
   const refreshCasesRef = useRef<() => Promise<void>>(async () => {})
   const [overviewRefreshRevision, setOverviewRefreshRevision] = useState(0)
@@ -2152,35 +2154,38 @@ export default function AdminPage() {
   refreshCasesRef.current = loadCases
 
   async function deleteCase(caseToDelete: Pick<CaseRow, 'id' | 'case_date' | 'level' | 'answer'>) {
+    if (caseDeleteInProgress.current) return
     const confirmed = window.confirm(
-      `Delete the ${formatLevel(caseToDelete.level)} case for ${caseToDelete.case_date}?\n\n${caseToDelete.answer}\n\nThis cannot be undone.`
+      `Delete the ${formatLevel(caseToDelete.level)} case for ${caseToDelete.case_date}?\n\n${caseToDelete.answer}\n\nThis also removes guesses recorded for this case and cannot be undone.`
     )
 
     if (!confirmed) return
 
-    const response = await fetch('/api/admin-delete-case', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        caseId: caseToDelete.id,
-      }),
-    })
+    caseDeleteInProgress.current = true
+    setDeletingCaseId(caseToDelete.id)
+    try {
+      const response = await fetchAdmin('/api/admin-delete-case', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ caseId: caseToDelete.id }),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Unknown error')
 
-    const data = await response.json()
-
-    if (!response.ok) {
-      const nextMessage = `Could not delete case: ${data.error || 'Unknown error'}`
+      if (caseDate === caseToDelete.case_date && level === caseToDelete.level) {
+        clearForm()
+      }
+      setCases(current => current.filter(item => item.id !== caseToDelete.id))
+      setStatus(`Deleted ${formatLevel(caseToDelete.level)} case for ${caseToDelete.case_date}.`)
+      await loadCases()
+    } catch (error) {
+      const nextMessage = `Could not delete case: ${error instanceof Error ? error.message : 'Please try again.'}`
       setStatus(nextMessage)
       window.alert(nextMessage)
-      return
+    } finally {
+      caseDeleteInProgress.current = false
+      setDeletingCaseId(null)
     }
-
-    if (caseDate === caseToDelete.case_date && level === caseToDelete.level) {
-      clearForm()
-    }
-
-    setStatus(`Deleted ${formatLevel(caseToDelete.level)} case for ${caseToDelete.case_date}.`)
-    await loadCases()
   }
 
   async function loadAnalytics() {
@@ -3214,6 +3219,7 @@ export default function AdminPage() {
                         {levelValue === 'med_student' ? 'Cases' : formatLevel(levelValue)}
                       </div>
                       {item ? (
+                        <div className="flex shrink-0 items-center gap-2">
                         <button
                           type="button"
                           onClick={() => editCase(item)}
@@ -3221,6 +3227,16 @@ export default function AdminPage() {
                         >
                           Edit
                         </button>
+                        <button
+                          type="button"
+                          disabled={deletingCaseId !== null}
+                          onClick={() => void deleteCase(item)}
+                          aria-label={`Delete ${item.answer} for ${item.case_date}`}
+                          className="rounded-md border border-[#ead9b7] px-2.5 py-1 text-[12px] font-semibold leading-none text-[#a24d24] transition hover:bg-white disabled:opacity-50"
+                        >
+                          {deletingCaseId === item.id ? 'Deleting...' : 'Delete'}
+                        </button>
+                        </div>
                       ) : (
                         <button
                           type="button"
@@ -4228,9 +4244,10 @@ export default function AdminPage() {
                     <button
                       type="button"
                       onClick={() => void deleteCurrentSlot()}
-                      className="rounded-lg border border-[#ead9b7] bg-[#fffaf1] px-3 py-2 text-sm font-semibold text-[#a24d24] transition hover:bg-[#fff4e8]"
+                      disabled={deletingCaseId !== null}
+                      className="rounded-lg border border-[#ead9b7] bg-[#fffaf1] px-3 py-2 text-sm font-semibold text-[#a24d24] transition hover:bg-[#fff4e8] disabled:opacity-50"
                     >
-                      Delete slot
+                      {deletingCaseId ? 'Deleting...' : 'Delete slot'}
                     </button>
                     <button
                       onClick={saveCase}
