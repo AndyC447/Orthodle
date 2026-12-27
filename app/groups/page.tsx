@@ -7,7 +7,6 @@ import { Bell, BookOpen, Flame, Info, Menu, Moon, Pencil, Share2, Star, Sun, Tar
 import { GroupIconMark } from '@/components/GroupIconMark'
 import { PublicFooter } from '@/components/PublicFooter'
 import { ArcadeModeToggle } from '@/components/ArcadeModeToggle'
-import { NewYearDecor } from '@/components/NewYearTheme'
 import {
   DEFAULT_GROUP_SCORING_SETTINGS,
   normalizeGroupScoringSettings,
@@ -761,7 +760,6 @@ function GroupsTopBanner({
       <div className="mx-auto hidden max-w-[760px] items-center gap-4 px-4 py-2 sm:flex sm:px-5">
         <Link href="/" className="text-[#102018]">
           <div className="relative flex items-center gap-2">
-            <NewYearDecor variant="logo" />
             <span className="orthodle-wordmark-dot text-[1.05rem]">●</span>
             <span className="orthodle-wordmark">Orthodle</span>
           </div>
@@ -882,7 +880,6 @@ function GroupsTopBanner({
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="text-[#102018]">
             <div className="relative flex items-center gap-2">
-              <NewYearDecor variant="logo" />
               <span className="orthodle-wordmark-dot text-[1.05rem]">●</span>
               <span className="orthodle-wordmark">Orthodle</span>
             </div>

@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@media (max-width: 639px) {
+  .orthodle-win-celebration .orthodle-confetti-piece:nth-of-type(n + 149) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orthodle-win-celebration { display: none !important; }
+  .orthodle-confetti-piece { animation: none !important; }
+}
+
 :root {
   --bg: #f4f1ea;
   --ink: #18231c;
