@@ -358,7 +358,7 @@ textarea::placeholder {
     linear-gradient(180deg, #fffdf9 0%, #f5f0e7 100%);
 }
 
-/* Keep public pages on one paper color without changing dark or Arcade themes. */
+/* Regular public pages share a flat paper color; dark and Arcade use their own palettes. */
 :root:not([data-theme="dark"]):not([data-arcade="on"]) .app-surface[data-arcade-surface] {
   background: var(--bg);
 }
@@ -2039,14 +2039,11 @@ a {
 }
 
 :root[data-theme="dark"] .app-surface {
-  background:
-    radial-gradient(circle at 10% 0%, rgba(94, 168, 132, 0.12), transparent 26%),
-    radial-gradient(circle at 92% 4%, rgba(227, 151, 100, 0.12), transparent 24%),
-    linear-gradient(180deg, #0e1311 0%, #0a0f0d 100%);
+  background: var(--bg);
 }
 
 :root[data-theme="dark"] .app-surface::before {
-  opacity: 0.28;
+  display: none;
 }
 
 @keyframes orthodle-fade-up {

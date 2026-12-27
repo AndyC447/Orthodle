@@ -53,31 +53,6 @@
 }
 .orthodle-christmas-bulbs span::before { content: ''; position: absolute; left: 1px; top: -2px; width: 3px; height: 2px; background: #42664e; }
 
-.orthodle-snowfall { display: none; }
-:root[data-holiday="christmas"] .orthodle-snowfall {
-  display: block;
-  position: fixed;
-  inset: 0;
-  z-index: 55;
-  overflow: hidden;
-  pointer-events: none;
-  color: #fffdf8;
-}
-.orthodle-snowfall span {
-  position: absolute;
-  top: -20px;
-  opacity: 0;
-  animation: orthodle-snowfall linear infinite both;
-}
-.orthodle-snowfall svg { display: block; width: 100%; height: 100%; }
-.orthodle-snowfall .orthodle-snow-outline { stroke: #8296a2; stroke-width: 3; stroke-linecap: round; opacity: 0.8; }
-.orthodle-snowfall[data-paused="true"] span { animation-play-state: paused; }
-@keyframes orthodle-snowfall {
-  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
-  8%, 88% { opacity: var(--snow-opacity); }
-  100% { opacity: 0; transform: translate3d(var(--snow-drift), calc(100vh + 40px), 0) rotate(180deg); }
-}
-
 /* Holiday shapes share the same top-of-viewport shower as the other themes. */
 :root[data-holiday="christmas"] .orthodle-win-celebration :is(.orthodle-celebration-glow, .orthodle-celebration-sparkle) { display: none; }
 :root[data-holiday="christmas"] .orthodle-win-celebration .orthodle-confetti-piece {
@@ -107,10 +82,9 @@
   clip-path: none;
 }
 @media (max-width: 639px) {
-  .orthodle-snowfall span:nth-child(n + 25) { display: none; }
   .orthodle-win-celebration .orthodle-confetti-piece:nth-of-type(n + 149) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .orthodle-snowfall, .orthodle-win-celebration { display: none !important; }
-  .orthodle-snowfall span, .orthodle-confetti-piece { animation: none !important; }
+  .orthodle-win-celebration { display: none !important; }
+  .orthodle-confetti-piece { animation: none !important; }
 }

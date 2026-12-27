@@ -96,4 +96,6 @@ test('all three confetti waves finish before the overlay is removed', () => {
   assert.ok(Math.min(...pieces.map(piece => piece.left)) < 1)
   assert.ok(Math.max(...pieces.map(piece => piece.left)) > 99)
   assert.ok(pieces.every(piece => (piece.delay + piece.duration) * 1000 < lifetime))
+  assert.ok(pieces.every(piece => piece.duration >= 1.6 && piece.duration <= 2.24))
+  assert.equal(lifetime, 3000)
 })

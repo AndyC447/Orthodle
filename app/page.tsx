@@ -217,13 +217,13 @@ const IMAGE_MEASUREMENT_ENABLED = false
 const LAUNCH_DATE = '2026-04-27'
 const SURGICAL_ANATOMY_LAUNCH_DATE = '2026-05-14'
 
-const CONFETTI_LIFETIME_MS = 5100
+const CONFETTI_LIFETIME_MS = 3000
 const confettiPieces = Array.from({ length: 180 }, (_, index) => ({
   id: index,
   left: ((index * 47) % 180) / 1.8,
   driftX: -110 + (index % 13) * 18,
-  delay: Math.floor(index / 60) * 0.42 + (index % 10) * 0.035,
-  duration: 2.6 + (index % 8) * 0.14,
+  delay: Math.floor(index / 60) * 0.24 + (index % 10) * 0.02,
+  duration: 1.6 + (index % 8) * 0.09,
   rotation: (index % 2 === 0 ? 1 : -1) * (360 + (index % 7) * 90),
   color: ['#1f7a4d', '#c76b3a', '#ead9b7', '#315f4d', '#f6efe1', '#efbf48'][index % 6],
   size: index % 7 === 0 ? 7 : index % 4 === 0 ? 12 : index % 3 === 0 ? 14 : 10,
