@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { Mail, Menu, Moon, Sun } from 'lucide-react'
 import { ArcadeModeToggle } from '@/components/ArcadeModeToggle'
 import { DailyEmailDialog } from '@/components/DailyEmailDialog'
-import { ChristmasLights } from '@/components/ChristmasTheme'
+import { NewYearDecor } from '@/components/NewYearTheme'
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -87,8 +87,8 @@ export function Header() {
           onClick={handleHomeClick}
           className="text-[#102018]"
         >
-          <div className="orthodle-christmas-logo relative flex items-center gap-2">
-            {!pathname.startsWith('/admin') && <ChristmasLights variant="logo" />}
+          <div className="relative flex items-center gap-2">
+            {!pathname.startsWith('/admin') && <NewYearDecor variant="logo" />}
             <span aria-hidden="true" className="orthodle-wordmark-dot text-[1.05rem]">●</span>
             <span className="orthodle-wordmark">Orthodle</span>
           </div>

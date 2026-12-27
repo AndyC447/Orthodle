@@ -1,19 +1,19 @@
-export function isChristmasSeason(date = new Date()) {
-  return (date.getMonth() === 11 && date.getDate() >= 20) ||
-    (date.getMonth() === 0 && date.getDate() === 1)
+export function isNewYearSeason(date = new Date()) {
+  return (date.getMonth() === 11 && date.getDate() >= 26) ||
+    (date.getMonth() === 0 && date.getDate() <= 7)
 }
 
-export const CHRISTMAS_THEME_BOOTSTRAP_SCRIPT = `
-  document.documentElement.dataset.holiday = (${isChristmasSeason.toString()})() ? 'christmas' : 'none';
+export const NEW_YEAR_THEME_BOOTSTRAP_SCRIPT = `
+  document.documentElement.dataset.holiday = (${isNewYearSeason.toString()})() ? 'new-year' : 'none';
 `
 
-export function startChristmasThemeClock() {
+export function startNewYearThemeClock() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return () => {}
   let timer: number | undefined
   const refresh = () => {
     if (timer !== undefined) window.clearTimeout(timer)
     const now = new Date()
-    document.documentElement.dataset.holiday = isChristmasSeason(now) ? 'christmas' : 'none'
+    document.documentElement.dataset.holiday = isNewYearSeason(now) ? 'new-year' : 'none'
     const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
     timer = window.setTimeout(refresh, nextMidnight.getTime() - now.getTime() + 100)
   }

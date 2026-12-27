@@ -1,12 +1,12 @@
 import './globals.css'
 import './bone-arcade.css'
-import './christmas.css'
+import './new-year.css'
 import type { Metadata, Viewport } from 'next'
 import { Analytics } from '@vercel/analytics/react'
 import Script from 'next/script'
 import { ARCADE_THEME_BOOTSTRAP_SCRIPT } from '@/lib/appearance'
-import { CHRISTMAS_THEME_BOOTSTRAP_SCRIPT } from '@/lib/christmas-theme'
-import { ChristmasTheme } from '@/components/ChristmasTheme'
+import { NEW_YEAR_THEME_BOOTSTRAP_SCRIPT } from '@/lib/new-year-theme'
+import { NewYearTheme } from '@/components/NewYearTheme'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://orthodle.com'),
@@ -82,7 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script id="orthodle-theme-init" strategy="beforeInteractive">
           {`
             ${ARCADE_THEME_BOOTSTRAP_SCRIPT}
-            ${CHRISTMAS_THEME_BOOTSTRAP_SCRIPT}
+            ${NEW_YEAR_THEME_BOOTSTRAP_SCRIPT}
             (function () {
               try {
                 var saved = localStorage.getItem('orthodle_theme');
@@ -95,7 +95,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Script>
       </head>
       <body>
-        <ChristmasTheme />
+        <NewYearTheme />
         {children}
         <Analytics />
       </body>
