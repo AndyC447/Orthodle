@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server'
-import { tipCheckoutReady } from '@/lib/tip-checkout'
+import { tipCheckoutReady, tipCheckoutIssues } from '@/lib/tip-checkout'
+
+export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  return NextResponse.json({ ready: tipCheckoutReady() }, { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300' } })
+  const preview = process.env.VERCEL_ENV === 'preview'
+  return NextResponse.json({
+    ready: tipCheckoutReady(),
+    ...(preview ? { diagnosticVersion: 1, issues: tipCheckoutIssues(), branch: process.env.VERCEL_GIT_COMMIT_REF || null } : {}),
+  }, { headers: { 'Cache-Control': 'private, no-store' } })
 }

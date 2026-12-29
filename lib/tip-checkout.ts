@@ -7,21 +7,29 @@ export const TIP_CHECKOUT_ERROR = "Checkout didn't open. Please try again."
 export const STRIPE_API_VERSION = '2026-12-16.endive'
 const SESSION_AGE = 86400
 
-export function tipCheckoutConfig() {
+function inspectTipCheckoutConfig() {
   const key = process.env.STRIPE_SECRET_KEY || ''
   const secret = process.env.TIP_CHECKOUT_SESSION_SECRET || ''
-  if (process.env.TIP_CHECKOUT_ENABLED !== 'true' || process.env.STRIPE_TIP_RECEIPTS_ENABLED !== 'true' || secret.length < 32) return null
+  const issues: string[] = []
+  if (process.env.TIP_CHECKOUT_ENABLED !== 'true') issues.push('TIP_CHECKOUT_ENABLED must be true')
+  if (process.env.STRIPE_TIP_RECEIPTS_ENABLED !== 'true') issues.push('STRIPE_TIP_RECEIPTS_ENABLED must be true after receipts are enabled in Stripe')
+  if (secret.length < 32) issues.push('TIP_CHECKOUT_SESSION_SECRET must contain at least 32 characters')
   const test = key.startsWith('sk_test_')
-  if (!key.startsWith('sk_live_') && !test) return null
-  if (test && process.env.NODE_ENV === 'production' && process.env.VERCEL_ENV !== 'preview') return null
+  if (!key.startsWith('sk_live_') && !test) issues.push('STRIPE_SECRET_KEY must be a supported Stripe secret key; use sk_test_ for Preview testing')
+  if (test && process.env.NODE_ENV === 'production' && process.env.VERCEL_ENV !== 'preview') issues.push('Stripe test keys require a Preview deployment')
+  let origin = ''
   try {
     const site = new URL(process.env.NEXT_PUBLIC_SITE_URL || '')
-    if (site.username || site.password || site.search || site.hash) return null
-    if (site.protocol !== 'https:' && !(process.env.NODE_ENV !== 'production' && ['localhost', '127.0.0.1'].includes(site.hostname) && site.protocol === 'http:')) return null
-    return { key, secret, site: site.origin, live: !test }
-  } catch { return null }
+    if (site.username || site.password || site.search || site.hash ||
+      (site.protocol !== 'https:' && !(process.env.NODE_ENV !== 'production' && ['localhost', '127.0.0.1'].includes(site.hostname) && site.protocol === 'http:'))) {
+      issues.push('NEXT_PUBLIC_SITE_URL must be a valid HTTPS site URL without credentials, query parameters or fragments')
+    } else origin = site.origin
+  } catch { issues.push('NEXT_PUBLIC_SITE_URL is missing or invalid; include https://') }
+  return { issues, config: issues.length ? null : { key, secret, site: origin, live: !test } }
 }
 
+export function tipCheckoutConfig() { return inspectTipCheckoutConfig().config }
+export function tipCheckoutIssues() { return inspectTipCheckoutConfig().issues }
 export function tipCheckoutReady() { return Boolean(tipCheckoutConfig()) }
 
 export type CheckoutBinding = { sessionId: string; amountCents: number; expires: number }

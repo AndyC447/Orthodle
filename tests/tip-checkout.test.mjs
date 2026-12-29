@@ -38,6 +38,41 @@ test('checkout stays off without real configuration, receipt confirmation, and a
   assert.equal(checkout({ NODE_ENV: 'production', STRIPE_SECRET_KEY: 'sk_live_fixture_only' }).tipCheckoutReady(), true)
 })
 
+test('configuration diagnostics name failed checks without exposing values', () => {
+  assert.deepEqual(checkout().tipCheckoutIssues(), [])
+  const cases = [
+    ['TIP_CHECKOUT_ENABLED', 'false'], ['STRIPE_TIP_RECEIPTS_ENABLED', 'false'],
+    ['TIP_CHECKOUT_SESSION_SECRET', 'private-short-value'], ['STRIPE_SECRET_KEY', 'private-invalid-key'],
+    ['NEXT_PUBLIC_SITE_URL', 'private-invalid-url'],
+  ]
+  for (const [name, value] of cases) {
+    const h = checkout({ [name]: value })
+    assert.equal(h.tipCheckoutReady(), false)
+    assert.equal(h.tipCheckoutIssues().length, 1)
+    assert.ok(h.tipCheckoutIssues()[0].includes(name))
+    assert.ok(!JSON.stringify(h.tipCheckoutIssues()).includes(value))
+  }
+})
+
+test('status diagnostics are Preview-only and never cached', async () => {
+  const h = checkout({ TIP_CHECKOUT_SESSION_SECRET: 'short' })
+  for (const environment of ['preview', 'production']) {
+    const route = load('../app/api/support/checkout-status/route.ts', {
+      'next/server': next, '@/lib/tip-checkout': h,
+    }, { process: { env: { VERCEL_ENV: environment, VERCEL_GIT_COMMIT_REF: 'preview/stripe-tip-jar' } } })
+    const response = await route.GET()
+    const data = await response.json()
+    assert.equal(data.ready, false)
+    assert.equal(response.headers.get('cache-control'), 'private, no-store')
+    if (environment === 'preview') {
+      assert.equal(data.diagnosticVersion, 1)
+      assert.equal(data.branch, 'preview/stripe-tip-jar')
+      assert.ok(data.issues[0].includes('TIP_CHECKOUT_SESSION_SECRET'))
+    } else assert.deepEqual(data, { ready: false })
+    assert.ok(!JSON.stringify(data).includes('sk_test_fixture_only'))
+  }
+})
+
 test('cancel returns restore that checkout amount even if another tab changed the saved selection', () => {
   assert.deepEqual(amount.restoreTipSelection({ preset: 2500, custom: '' }, 500), { preset: 500, custom: '' })
   assert.deepEqual(amount.restoreTipSelection({ preset: null, custom: '1.20' }, 120), { preset: null, custom: '1.20' })
