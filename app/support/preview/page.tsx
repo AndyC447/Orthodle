@@ -11,7 +11,7 @@ export default function SupportBadgePreview() {
   return (
     <main data-arcade-surface className="app-surface bone-arcade orthodle-page-frame">
       <Header />
-      <div className="mx-auto w-full max-w-[700px] flex-1 px-4 py-7 sm:px-0">
+      <div className="orthodle-content-column mx-auto w-full max-w-[700px] flex-1 px-4 py-7 sm:px-0">
         <p className="mb-4 text-center text-[11px]" style={{ color: 'var(--muted)' }}>Design preview only. Payments are not enabled.</p>
         <section className="rounded-[24px] border p-5 sm:p-7" style={{ borderColor: 'var(--line)', background: 'var(--card-strong)', color: 'var(--ink)' }}>
           <div className="rounded-[20px] bg-[#0b4d36] p-5 text-center text-white">

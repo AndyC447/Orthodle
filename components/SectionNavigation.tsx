@@ -23,7 +23,7 @@ export function SectionNavigation({ active }: { active: string }) {
     return () => window.removeEventListener('orthodle-section-swipe', update)
   }, [active])
   return (
-    <nav aria-label="Main sections" className="mx-auto mb-3 mt-2 w-full max-w-[700px] px-4 sm:px-0">
+    <nav aria-label="Main sections" className="orthodle-content-column mx-auto mb-3 mt-2 w-full max-w-[700px] px-4 sm:px-0">
       <div className="orthodle-home-rail rounded-[24px] p-[1.25px]">
         <div className="orthodle-home-rail-inner grid grid-cols-3 gap-1 rounded-[22px] p-1 sm:gap-1.5 sm:p-1.5">
           {sections.map(section => (

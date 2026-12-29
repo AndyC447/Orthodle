@@ -79,8 +79,8 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#e5dfd3]/90 bg-[#f7f4ee]/92 backdrop-blur-xl supports-[backdrop-filter]:bg-[#f7f4ee]/82">
-      <div className="relative mx-auto flex max-w-5xl items-center justify-between px-4 py-2.5 sm:px-6 sm:py-3">
+    <header className={`${pathname.startsWith('/admin') ? '' : 'orthodle-public-header '}sticky top-0 z-40 border-b border-[#e5dfd3]/90 bg-[#f7f4ee]/92 backdrop-blur-xl supports-[backdrop-filter]:bg-[#f7f4ee]/82`}>
+      <div className="orthodle-header-inner relative mx-auto flex max-w-5xl items-center justify-between px-4 py-2.5 sm:px-6 sm:py-3">
         <Link
           href="/"
           onClick={handleHomeClick}

@@ -245,7 +245,7 @@ export default function ArchivePage() {
       {!isPreview && <Header />}
       {!isPreview && <SectionNavigation active="/archive" />}
       <SectionSwipeContent path="/archive">
-      <section className="public-page-shell mx-auto w-full max-w-[700px] px-4 pb-6 sm:px-0 sm:pb-9">
+      <section className="orthodle-content-column public-page-shell mx-auto w-full max-w-[700px] px-4 pb-6 sm:px-0 sm:pb-9">
         <h1 className="sr-only">Archives</h1>
         {loadError ? <p role="alert" className="py-8">{loadError}</p> : loading ? <p role="status" className="py-8">Loading archive…</p> : (
           <div className="archive-calendar-shell rounded-2xl border p-2 sm:p-5">

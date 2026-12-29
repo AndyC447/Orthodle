@@ -2720,3 +2720,33 @@ a[class*=" rounded-full"] {
   .tip-card-actions { justify-content: flex-start; }
   .tip-gold-button, .tip-not-now { min-height: 44px; }
 }
+
+/* Compact desktop proportions without changing browser zoom or mobile touch targets. */
+@media (min-width: 1024px) {
+  .orthodle-content-column { max-width: 560px; }
+  .orthodle-public-header .orthodle-header-inner { max-width: 840px; padding-block: 6px; }
+  .orthodle-public-header .orthodle-wordmark { font-size: 24px; }
+  .orthodle-public-header .orthodle-wordmark-dot { font-size: 13px; }
+  .orthodle-home-intro { padding-top: 12px; }
+  .home-surface:not(.orthodle-embedded-example) .orthodle-home-card { padding: 15px; border-radius: 20px; }
+  .home-surface:not(.orthodle-embedded-example) .orthodle-home-copy > p { font-size: 15px; line-height: 1.5; }
+  .home-surface:not(.orthodle-embedded-example) .orthodle-imaging-shell { margin-top: 10px; padding-inline: 10px; padding-bottom: 20px; border-radius: 16px; }
+  .home-surface:not(.orthodle-embedded-example) .orthodle-image-tile > div { height: clamp(240px, 40vh, 320px); padding-block: 6px; }
+  .home-surface:not(.orthodle-embedded-example) .orthodle-home-findings { padding: 7px 12px; }
+  .home-surface:not(.orthodle-embedded-example) .orthodle-home-findings .font-serif { font-size: 14px; line-height: 1.4; }
+  .orthodle-content-column .orthodle-home-rail { border-radius: 20px; }
+  .orthodle-content-column .orthodle-home-rail-inner { padding: 4px; border-radius: 18px; }
+  .orthodle-content-column :is(.orthodle-home-tab, .orthodle-home-tab-active) { min-height: 36px; padding-block: 7px; border-radius: 13px; }
+  .orthodle-content-column :is(.orthodle-home-tab, .orthodle-home-tab-active), .orthodle-content-column :is(.orthodle-home-tab, .orthodle-home-tab-active) .font-serif { font-size: 12px; }
+  .home-surface .orthodle-daily-complete-shell { margin-top: 8px; padding: 12px 15px; border-radius: 18px; }
+  .archive-calendar-page .archive-calendar-shell { padding: 14px; }
+  .archive-calendar-page .public-section-title { font-size: 21px; }
+  .archive-calendar-page .archive-day { min-height: 80px; padding: 8px; border-radius: 10px; }
+  .orthodle-eras-page .impact-profile { padding: 20px; }
+  .orthodle-eras-page .impact-profile-title { font-size: 24px; }
+  .orthodle-eras-page .impact-copy { font-size: 15px; line-height: 1.55; }
+  .orthodle-page-frame[data-arcade-surface] .tip-donation-page { max-width: 740px; padding-top: 18px; }
+  .orthodle-page-frame[data-arcade-surface] .tip-donation-panel { grid-template-columns: 155px minmax(0, 1fr); gap: 24px; padding: 26px; }
+  .orthodle-page-frame[data-arcade-surface] .tip-donation-copy h1 { font-size: 25px; }
+  .orthodle-page-frame[data-arcade-surface] > footer { max-width: 760px; }
+}

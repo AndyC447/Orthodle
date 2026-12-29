@@ -141,7 +141,7 @@ export function PublicImpactPage({ adminMode = false, initialExamples = null }: 
 
       <section className={adminMode
         ? 'public-page-shell mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8'
-        : 'orthodle-eras-page mx-auto w-full max-w-[700px] px-4 pt-0 pb-3 sm:px-0 sm:pb-8'}>
+        : 'orthodle-content-column orthodle-eras-page mx-auto w-full max-w-[700px] px-4 pt-0 pb-3 sm:px-0 sm:pb-8'}>
         {adminMode ? (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <Link

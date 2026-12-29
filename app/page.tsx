@@ -4665,7 +4665,7 @@ function PlayPageContent() {
             opacity: homeSwipeBodyOpacity,
           }}
         >
-      <section hidden={isEmbeddedExample} className={`mx-auto w-full max-w-[700px] px-4 text-center sm:px-0 sm:pt-6 ${hasMobileInteraction ? 'pt-1.5 pb-0 sm:pb-1' : 'pt-2 pb-0.5'}`}>
+      <section hidden={isEmbeddedExample} className={`orthodle-content-column orthodle-home-intro mx-auto w-full max-w-[700px] px-4 text-center sm:px-0 sm:pt-6 ${hasMobileInteraction ? 'pt-1.5 pb-0 sm:pb-1' : 'pt-2 pb-0.5'}`}>
         {showDailyCompleteCard && (
           <div
             className={`orthodle-daily-complete-shell relative mt-3 w-full overflow-hidden rounded-[22px] px-3.5 py-3 text-center text-[#102018] sm:px-5 sm:py-4 ${showRailCompleteMoment ? 'orthodle-daily-complete-bloom orthodle-rail-complete' : ''}`}
@@ -4893,7 +4893,7 @@ function PlayPageContent() {
 
       </section>
 
-      <div className={isEmbeddedExample ? 'mx-auto w-full max-w-[960px] px-2 py-2 sm:px-4' : 'mx-auto w-full max-w-[700px] px-4 pt-0 pb-3 sm:px-0 sm:pb-8'}>
+      <div className={isEmbeddedExample ? 'mx-auto w-full max-w-[960px] px-2 py-2 sm:px-4' : 'orthodle-content-column mx-auto w-full max-w-[700px] px-4 pt-0 pb-3 sm:px-0 sm:pb-8'}>
         <section className="space-y-4">
           {!onTodayCard && !isEmbeddedExample && (
             <div className="rounded-2xl border border-[#ead9b7] bg-[#fffaf1] px-3.5 py-3 shadow-[0_8px_18px_rgba(16,32,24,0.03)] sm:px-4">
