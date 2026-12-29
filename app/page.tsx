@@ -36,6 +36,7 @@ import { SectionNavigation } from '@/components/SectionNavigation'
 import { ArchiveCaseActions } from '@/components/ArchiveCaseActions'
 import { HowToPlayDialog } from '@/components/HowToPlayDialog'
 import { PublicFooter } from '@/components/PublicFooter'
+import { SupportCallout } from '@/components/SupportCallout'
 import {
   DEFAULT_LEVEL_TITLES,
   normalizeLevelTitles,
@@ -5440,6 +5441,9 @@ function PlayPageContent() {
         </div>
       </div>
 
+      {roundComplete && showSolvedTeachingStep && !isEmbeddedExample && !isAdminPreview && (
+        <div className="mx-auto w-full max-w-[732px] px-4 sm:px-4"><SupportCallout /></div>
+      )}
       {!isEmbeddedExample && <PublicFooter />}
 
       {currentExpandedImages.length > 0 && imageExpanded && (

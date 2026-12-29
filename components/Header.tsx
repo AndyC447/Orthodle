@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Mail, Menu, Moon, Sun } from 'lucide-react'
+import { Heart, Mail, Menu, Moon, Sun } from 'lucide-react'
 import { ArcadeModeToggle } from '@/components/ArcadeModeToggle'
 import { DailyEmailDialog } from '@/components/DailyEmailDialog'
 
@@ -173,6 +173,24 @@ export function Header() {
                 >
                   Archive
                 </Link>
+
+                {!pathname.startsWith('/admin') && (
+                  <div className="mt-1 border-t pt-1" style={{ borderColor: 'var(--line)' }}>
+                    <Link
+                      href="/support"
+                      onClick={() => setMenuOpen(false)}
+                      aria-current={pathname === '/support' ? 'page' : undefined}
+                      className={`orthodle-ui-menu-item support-menu-link ${
+                        theme === 'dark'
+                          ? 'text-[#f4efe6] hover:bg-[#213129]'
+                          : 'text-[#102018] hover:bg-[#fbfaf7]'
+                      }`}
+                    >
+                      <span>Support Orthodle</span>
+                      <Heart size={15} aria-hidden="true" />
+                    </Link>
+                  </div>
+                )}
 
                 {!pathname.startsWith('/admin') && (
                   <button

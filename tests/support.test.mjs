@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import test from 'node:test'
+import ts from 'typescript'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+
+const require = createRequire(import.meta.url)
+const read = file => readFileSync(new URL(file, import.meta.url), 'utf8')
+function load(file, imports = {}, env = {}) {
+  const exports = {}
+  const code = ts.transpileModule(read(file), { compilerOptions: { module: ts.ModuleKind.CommonJS,
+    target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText
+  new Function('require', 'exports', 'process', code)(name => {
+    if (name in imports) return imports[name]
+    if (name.startsWith('@/')) return load(`../${name.slice(2)}${name.includes('/components/') ? '.tsx' : '.ts'}`, {}, env)
+    return require(name)
+  }, exports, { env })
+  return exports
+}
+
+test('the older hosted-link framework remains validated and dormant for optional future methods', () => {
+  const support = load('../lib/support.ts')
+  assert.deepEqual(support.getSupportOptions(), [])
+  const links = { stripe: 'https://buy.stripe.com/Abc123', paypal: 'https://paypal.me/Orthodle', venmo: 'https://venmo.com/u/Orthodle',
+    cashapp: 'https://cash.app/$Orthodle', kofi: 'https://ko-fi.com/orthodle', buymeacoffee: 'https://buymeacoffee.com/orthodle' }
+  for (const [provider, url] of Object.entries(links)) assert.equal(support.validateSupportUrl(provider, url), url)
+  for (const [provider, url] of [
+    ['stripe', 'javascript:alert(1)'], ['stripe', 'http://buy.stripe.com/Abc123'], ['stripe', 'https://buy.stripe.com.evil.example/Abc123'],
+    ['stripe', 'https://evil.example@buy.stripe.com/Abc123'], ['stripe', 'https://buy.stripe.com:8443/Abc123'], ['stripe', 'https://buy.stripe.com/Abc123#x'],
+    ['paypal', 'https://www.paypal.com/signin'], ['venmo', 'https://venmo.com/login'], ['venmo', 'https://venmo.com/code?user_id=bad'],
+    ['cashapp', 'https://cash.app/$12345'], ['kofi', 'https://ko-fi.com/login'], ['buymeacoffee', 'https://buymeacoffee.com/dashboard'],
+  ]) assert.equal(support.validateSupportUrl(provider, url), null)
+  assert.equal(load('../lib/support.ts', {}, { NODE_ENV: 'production' }).validateSupportUrl('stripe', 'https://buy.stripe.com/test_example'), null)
+})
+
+test('the PDF donation form defaults to $5, uses the exact four presets and includes the supplied jar', () => {
+  const { SupportContent } = load('../components/SupportContent.tsx')
+  const html = renderToStaticMarkup(createElement(SupportContent))
+  for (const amount of ['$3', '$5', '$10', '$25']) assert.ok(html.includes(amount))
+  assert.equal((html.match(/aria-pressed="true"/g) || []).length, 1)
+  assert.match(html, /aria-pressed="true"[^>]*>\$5/)
+  assert.match(html, /Other amount/)
+  assert.match(html, /Tip \$5/)
+  assert.match(html, /A glass tip jar filling with coins/)
+  assert.match(html, /Orthodle is free and built by one medical student/)
+  assert.match(html, /One time only/)
+  assert.doesNotMatch(html, /<iframe|<script|credit-card-number|support-rewards|\/support\/claim|Start over/)
+})
+
+test('checkout is honestly disabled before configuration and does not falsely thank a visitor', () => {
+  const { SupportContent } = load('../components/SupportContent.tsx')
+  const html = renderToStaticMarkup(createElement(SupportContent))
+  assert.match(html, /Checkout is being set up/)
+  assert.match(html, /type="submit"[^>]*disabled/)
+  assert.doesNotMatch(html, /<h1[^>]*>Thank you\./)
+  const ready = renderToStaticMarkup(createElement(SupportContent, { checkoutReady: true }))
+  assert.doesNotMatch(ready, /Checkout is being set up/)
+  assert.doesNotMatch(ready, /type="submit"[^>]*disabled/)
+})
+
+test('all four PDF FAQs are present, including equal access and support for mistaken tips', () => {
+  const { SupportContent } = load('../components/SupportContent.tsx')
+  const html = renderToStaticMarkup(createElement(SupportContent))
+  for (const text of ['Where does it go?', 'Do I get anything extra?', 'Is it tax deductible?', 'Tipped by mistake?', 'Hosting, the domain and the daily email.', 'contact@orthodle.com']) assert.ok(html.includes(text))
+  assert.match(html, /same cases, the full archive and the same stats/)
+  assert.match(html, /isn&#x27;t a registered charity/)
+})
+
+test('the quiet card mounts only below completed-case actions and never in embedded/admin previews', () => {
+  const home = read('../app/page.tsx'), position = home.indexOf('<SupportCallout />')
+  assert.ok(position > home.indexOf('Share the case'))
+  assert.ok(position > home.indexOf('View your stats'))
+  assert.match(home.slice(position - 220, position), /roundComplete && showSolvedTeachingStep && !isEmbeddedExample && !isAdminPreview/)
+  assert.doesNotMatch(read('../components/PublicImpactPage.tsx'), /SupportCallout/)
+  assert.match(read('../components/SupportCallout.tsx'), /useTipCheckoutReady/)
+  assert.match(read('../components/SupportCallout.tsx'), /preview && process.env.NODE_ENV === 'development'/)
+  assert.match(read('../app/support/preview/page.tsx'), /process.env.NODE_ENV !== 'development'\) notFound\(\)/)
+})
+
+test('the public footer loses hidden admin links and its support link is independent of card dismissal', () => {
+  const footer = read('../components/PublicFooter.tsx')
+  assert.doesNotMatch(footer, /href="\/admin"|href="\/groups"/)
+  assert.match(footer, /<SupportFooterLink \/>/)
+  const link = read('../components/SupportFooterLink.tsx')
+  assert.match(link, /useTipCheckoutReady/)
+  assert.match(link, /href="\/support"/)
+  assert.doesNotMatch(link, /readTipDismissal|TIP_DISMISS_KEY/)
+})
+
+test('the hamburger support entry and shared page theme remain intact', () => {
+  const header = read('../components/Header.tsx')
+  assert.match(header, /href="\/support"/)
+  const page = read('../app/support/page.tsx')
+  assert.match(page, /bone-arcade orthodle-page-frame/)
+  assert.match(page, /<Header \/>/); assert.match(page, /<PublicFooter \/>/)
+  assert.match(page, /checkoutReady=\{tipCheckoutReady\(\)\}/)
+})
