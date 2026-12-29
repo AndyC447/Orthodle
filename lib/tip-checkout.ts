@@ -14,8 +14,8 @@ function inspectTipCheckoutConfig() {
   if (process.env.TIP_CHECKOUT_ENABLED !== 'true') issues.push('TIP_CHECKOUT_ENABLED must be true')
   if (process.env.STRIPE_TIP_RECEIPTS_ENABLED !== 'true') issues.push('STRIPE_TIP_RECEIPTS_ENABLED must be true after receipts are enabled in Stripe')
   if (secret.length < 32) issues.push('TIP_CHECKOUT_SESSION_SECRET must contain at least 32 characters')
-  const test = key.startsWith('sk_test_')
-  if (!key.startsWith('sk_live_') && !test) issues.push('STRIPE_SECRET_KEY must be a supported Stripe secret key; use sk_test_ for Preview testing')
+  const test = /^(sk|rk)_test_/.test(key)
+  if (!/^(sk|rk)_(live|test)_/.test(key)) issues.push('STRIPE_SECRET_KEY must be a Stripe secret or restricted key; use a test key for Preview testing')
   if (test && process.env.NODE_ENV === 'production' && process.env.VERCEL_ENV !== 'preview') issues.push('Stripe test keys require a Preview deployment')
   let origin = ''
   try {

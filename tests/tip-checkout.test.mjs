@@ -54,6 +54,21 @@ test('configuration diagnostics name failed checks without exposing values', () 
   }
 })
 
+test('restricted Stripe keys work without accepting publishable keys or test keys in Production', () => {
+  for (const prefix of ['sk', 'rk']) {
+    const live = checkout({ NODE_ENV: 'production', VERCEL_ENV: 'production', STRIPE_SECRET_KEY: `${prefix}_live_fixture_only` })
+    assert.equal(live.tipCheckoutReady(), true)
+    assert.equal(live.tipCheckoutConfig().live, true)
+    const preview = checkout({ NODE_ENV: 'production', VERCEL_ENV: 'preview', STRIPE_SECRET_KEY: `${prefix}_test_fixture_only` })
+    assert.equal(preview.tipCheckoutReady(), true)
+    assert.equal(preview.tipCheckoutConfig().live, false)
+    assert.equal(checkout({ NODE_ENV: 'production', VERCEL_ENV: 'production', STRIPE_SECRET_KEY: `${prefix}_test_fixture_only` }).tipCheckoutReady(), false)
+  }
+  for (const key of ['pk_live_fixture_only', 'pk_test_fixture_only', 'rk_unknown_fixture_only']) {
+    assert.equal(checkout({ STRIPE_SECRET_KEY: key }).tipCheckoutReady(), false)
+  }
+})
+
 test('status diagnostics are Preview-only and never cached', async () => {
   const h = checkout({ TIP_CHECKOUT_SESSION_SECRET: 'short' })
   for (const environment of ['preview', 'production']) {

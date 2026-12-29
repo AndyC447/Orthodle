@@ -31,7 +31,11 @@ admin authorization audit are separate tasks. This change does not claim they ar
 
 1. Complete Stripe account/payout setup directly with Stripe and use appropriate public Orthodle branding.
 2. Set `STRIPE_SECRET_KEY` privately in the host. Start with a Stripe test key in local development
-   or a protected Vercel preview. Production public checkout rejects test keys.
+   or a protected Vercel preview. Standard (`sk_`) and restricted (`rk_`) secret keys are supported;
+   publishable (`pk_`) keys are not. Production public checkout rejects test keys.
+   Prefer a restricted key with Checkout Sessions write access (which includes read) for session
+   creation and confirmation. Check Stripe request logs for any additional permissions required
+   by the inline price/product and customer-creation options; do not grant unrelated full access.
 3. Set a separate `TIP_CHECKOUT_SESSION_SECRET` of at least 32 characters, generated with a secure
    secret manager. Set canonical HTTPS `NEXT_PUBLIC_SITE_URL` (for example `https://orthodle.com`).
 4. In Stripe Dashboard > Business > Customer emails, enable **Successful payments** and verify support
