@@ -5292,6 +5292,8 @@ function PlayPageContent() {
                     )}
                   </div>
 
+                  {!isEmbeddedExample && !isAdminPreview && <SupportCallout />}
+
                   {roundComplete && !isEmbeddedExample && !isAdminPreview && <SimilarCaseAction current={dailyCase} />}
 
                   {roundComplete && !isEmbeddedExample && !isAdminPreview && dailyCase.case_date !== today && (
@@ -5441,9 +5443,6 @@ function PlayPageContent() {
         </div>
       </div>
 
-      {roundComplete && showSolvedTeachingStep && !isEmbeddedExample && !isAdminPreview && (
-        <div className="mx-auto w-full max-w-[732px] px-4 sm:px-4"><SupportCallout /></div>
-      )}
       {!isEmbeddedExample && <PublicFooter />}
 
       {currentExpandedImages.length > 0 && imageExpanded && (

@@ -70,15 +70,31 @@ test('the simplified tip jar omits the FAQ block and checkout note', () => {
   assert.match(html, /class="font-serif">Orthodle is free/)
 })
 
-test('the quiet card mounts only below completed-case actions and never in embedded/admin previews', () => {
+test('the compact tip card is first after teaching and case stats, never in embedded/admin previews', () => {
   const home = read('../app/page.tsx'), position = home.indexOf('<SupportCallout />')
-  assert.ok(position > home.indexOf('Share the case'))
-  assert.ok(position > home.indexOf('View your stats'))
-  assert.match(home.slice(position - 220, position), /roundComplete && showSolvedTeachingStep && !isEmbeddedExample && !isAdminPreview/)
+  assert.ok(position > home.indexOf('{renderTeachingPoint(teachingPoint, dailyCase)}'))
+  assert.ok(position < home.indexOf('<SimilarCaseAction current={dailyCase} />'))
+  assert.ok(position < home.indexOf('Share the case'))
+  assert.match(home.slice(position - 90, position), /!isEmbeddedExample && !isAdminPreview/)
+  assert.ok(home.lastIndexOf('{showSolvedTeachingStep ? (', position) > home.lastIndexOf('{roundComplete && dailyCase && (', position))
+  assert.equal((home.match(/<SupportCallout \/>/g) || []).length, 1)
   assert.doesNotMatch(read('../components/PublicImpactPage.tsx'), /SupportCallout/)
   assert.match(read('../components/SupportCallout.tsx'), /useTipCheckoutReady/)
   assert.match(read('../components/SupportCallout.tsx'), /preview && process.env.NODE_ENV === 'development'/)
   assert.match(read('../app/support/preview/page.tsx'), /process.env.NODE_ENV !== 'development'\) notFound\(\)/)
+})
+
+test('similar-case and share buttons share their dimensions and compact tip layout stays side-by-side on mobile', () => {
+  const similar = read('../components/SimilarCaseAction.tsx')
+  assert.match(similar, /orthodle-solved-action/)
+  assert.match(similar, /w-full max-w-\[460px\]/)
+  assert.match(similar, /w-full rounded-lg border px-4 py-2 font-semibold/)
+  assert.doesNotMatch(similar, /text-(base|lg|xl)/)
+  const styles = read('../app/globals.css')
+  assert.match(styles, /grid-template-areas: "jar copy" "jar actions"/)
+  assert.match(styles, /\.tip-card-copy \{ grid-area: copy/)
+  assert.match(styles, /\.tip-card-actions \{ grid-area: actions/)
+  assert.match(styles, /\.tip-gold-button, \.tip-not-now \{ min-height: 44px/)
 })
 
 test('the public footer loses hidden admin links and its support link is independent of card dismissal', () => {

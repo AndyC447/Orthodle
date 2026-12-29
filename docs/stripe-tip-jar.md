@@ -16,10 +16,12 @@ Parts 1 and 2 of the provided brief are the design reference:
   checkout note and FAQ sections for a simpler page; this also applies to the thank-you state.
 - Cartoon femur on the jar label; serif heading and reading text follow the existing site typography.
 - Two-column donation panel on desktop and vertically stacked mobile design; shared fonts and themes.
-- Small, quiet gold card below a completed case's results/actions, for both wins and misses. Not shown
+- Compact gold card immediately after teaching/Case Stats and before replay/share actions, for both wins and misses. Not shown
   during play, in embedded examples or admin previews. Its `Not now` action hides it for 30 days and
   offers Undo. Browser storage failure falls back to the current visit. A verified paid return also
   hides it for 30 days. The provider cannot confirm a closed tab locally until the visitor returns.
+- On mobile the small jar stays left of the copy and actions, rather than stacking above them.
+  Similar-case and share actions use the same full-width, 40px-high, 12px-text button treatment.
 - A footer support link independent of dismissal, hidden with the card until checkout is configured.
   It reads `Feeling generous? Support Orthodle!` on its own line between the disclaimer and email.
 - Hidden `/admin` and `/groups` links were removed from the disclaimer. No case or image is modified.

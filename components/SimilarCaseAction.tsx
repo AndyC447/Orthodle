@@ -30,7 +30,7 @@ export function SimilarCaseAction({ current }: { current: SimilarCase }) {
     return () => { cancelled = true }
   }, [current.id, current.category, current.level])
   if (!next) return null
-  return <div className="mx-auto mt-4 max-w-[460px] text-center">
-    <Link href={`/?${new URLSearchParams({ case: next.id, date: next.case_date, level: next.level })}`} className="orthodle-primary-button inline-flex rounded-lg border px-4 py-2 font-semibold">Try a similar case →</Link>
+  return <div className="mx-auto mt-2 w-full max-w-[460px] text-center">
+    <Link href={`/?${new URLSearchParams({ case: next.id, date: next.case_date, level: next.level })}`} className="orthodle-primary-button orthodle-solved-action orthodle-micro-press orthodle-thumb-confirm orthodle-tap-ripple w-full rounded-lg border px-4 py-2 font-semibold">Try a similar case →</Link>
   </div>
 }
