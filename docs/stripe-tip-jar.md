@@ -12,13 +12,16 @@ Parts 1 and 2 of the provided brief are the design reference:
 - $3, $5, $10 and $25 preset buttons; $5 is selected initially. A custom USD amount clears the preset.
 - Minimum $1, up to two decimal places, validated again on the server. The technical upper bound is
   99,999,999 cents, within the provider's eight-digit amount representation.
-- Dynamic `Tip $5` button, the exact intro, one-time note, error copy and four FAQ sections.
+- Dynamic `Tip $5` button, the exact intro and error copy. The owner subsequently removed the
+  checkout note and FAQ sections for a simpler page; this also applies to the thank-you state.
+- Cartoon femur on the jar label; serif heading and reading text follow the existing site typography.
 - Two-column donation panel on desktop and vertically stacked mobile design; shared fonts and themes.
 - Small, quiet gold card below a completed case's results/actions, for both wins and misses. Not shown
   during play, in embedded examples or admin previews. Its `Not now` action hides it for 30 days and
   offers Undo. Browser storage failure falls back to the current visit. A verified paid return also
   hides it for 30 days. The provider cannot confirm a closed tab locally until the visitor returns.
 - A footer support link independent of dismissal, hidden with the card until checkout is configured.
+  It reads `Feeling generous? Support Orthodle!` on its own line between the disclaimer and email.
 - Hidden `/admin` and `/groups` links were removed from the disclaimer. No case or image is modified.
 
 The full missed-case review feature, content/licensing inventory, category/bot audit and comprehensive

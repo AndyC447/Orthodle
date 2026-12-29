@@ -79,11 +79,11 @@ export function SupportContent({ checkoutReady = false }: { checkoutReady?: bool
       <div className="tip-donation-jar"><TipJarIllustration amount={(confirmedAmount ?? cents ?? 0) / 100} /></div>
       {confirmedAmount !== null ? <div role="status" className="tip-donation-copy">
         <h1 id="support-title" className="font-serif">Thank you.</h1>
-        <p>Your {formatTipAmount(confirmedAmount)} tip goes toward keeping Orthodle online. A receipt is on its way to your email.</p>
+        <p className="font-serif">Your {formatTipAmount(confirmedAmount)} tip goes toward keeping Orthodle online. A receipt is on its way to your email.</p>
         <Link href="/" className="tip-primary-button">Back to the case</Link>
       </div> : <div className="tip-donation-copy">
         <h1 id="support-title" className="font-serif">Keep Orthodle running.</h1>
-        <p>Orthodle is free and built by one medical student. If it&apos;s part of your day, a tip helps cover hosting.</p>
+        <p className="font-serif">Orthodle is free and built by one medical student. If it&apos;s part of your day, a tip helps cover hosting.</p>
         <form onSubmit={openCheckout} noValidate>
           <fieldset className="tip-amounts"><legend className="sr-only">Choose a tip amount in US dollars</legend>
             {TIP_PRESETS.map(value => <button key={value} type="button" aria-pressed={preset === value} disabled={opening || confirming} onClick={() => { setPreset(value); setCustom(''); setShowError(false); setError('') }}>{formatTipAmount(value)}</button>)}
@@ -98,17 +98,10 @@ export function SupportContent({ checkoutReady = false }: { checkoutReady?: bool
           <button type="submit" className="tip-primary-button" disabled={!checkoutReady || opening || confirming}>
             {opening ? 'Opening checkout...' : confirming ? 'Confirming your tip...' : cents !== null ? `Tip ${formatTipAmount(cents)}` : 'Leave a tip'}
           </button>
-          <p className="tip-checkout-note">One time only. You&apos;ll finish on a secure checkout page.</p>
           {!checkoutReady && <p className="tip-setup-note" role="status">Checkout is being set up. Please check back soon.</p>}
           {error && <p role="alert" className="tip-error">{error}</p>}
         </form>
       </div>}
-    </div>
-    <div className="tip-faq">
-      <section><h2 className="font-serif">Where does it go?</h2><p>Hosting, the domain and the daily email.</p></section>
-      <section><h2 className="font-serif">Do I get anything extra?</h2><p>No. Everyone gets the same cases, the full archive and the same stats, whether they tip or not.</p></section>
-      <section><h2 className="font-serif">Is it tax deductible?</h2><p>No. Orthodle isn&apos;t a registered charity.</p></section>
-      <section><h2 className="font-serif">Tipped by mistake?</h2><p>Email <a href="mailto:contact@orthodle.com">contact@orthodle.com</a> and we&apos;ll sort it out.</p></section>
     </div>
   </section>
 }

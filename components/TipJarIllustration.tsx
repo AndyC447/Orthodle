@@ -21,6 +21,10 @@ export function TipJarIllustration({ amount = 5, small = false }: { amount?: num
     <rect x="44" y="34" width="132" height="24" rx="9" fill="var(--tip-card)" stroke="var(--tip-green)" strokeWidth={small ? 8 : 5} />
     <path d="M40 112v72" stroke="var(--tip-card)" strokeWidth="6" strokeLinecap="round" />
     {!small && <><rect x="58" y="132" width="104" height="58" rx="8" fill="var(--tip-card)" stroke="var(--tip-green)" strokeWidth="3" />
-      <g transform="translate(110 161) rotate(-32)" fill="none" stroke="var(--tip-ink)" strokeWidth="3.4" strokeLinejoin="round"><path d="M-17 -5.500 C-19 -14 -30 -13 -29 -5 C-36 -2 -34 8 -27 7 C-24 13 -17 11 -17 5.500 L17 5.500 C17 11 24 13 27 7 C34 8 36 -2 29 -5 C30 -13 19 -14 17 -5.500 Z" /></g></>}
+      <g data-tip-femur transform="translate(111 161) rotate(55) scale(.84)" stroke="#234c39" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M-6-15C-7-11-12-9-16-12C-21-15-19-22-14-24C-9-26-5-22-5-18L3-13L5-20C6-24 11-24 12-20L10-12C7-5 6 5 8 13L12 22C14 27 9 31 5 28L3 25C1 30-5 30-7 26C-9 22-4 18-2 14C0 6 1-5-1-9Z" fill="#fff5d8" />
+        <path d="M-5-18L3-13M3 25L3 20" fill="none" strokeWidth="2" />
+        <path d="M4-6C2 1 2 8 3 13" fill="none" stroke="#d4c298" strokeWidth="2" />
+      </g></>}
   </svg>
 }

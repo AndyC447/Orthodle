@@ -45,7 +45,8 @@ test('the PDF donation form defaults to $5, uses the exact four presets and incl
   assert.match(html, /Tip \$5/)
   assert.match(html, /A glass tip jar filling with coins/)
   assert.match(html, /Orthodle is free and built by one medical student/)
-  assert.match(html, /One time only/)
+  assert.doesNotMatch(html, /One time only|finish on a secure checkout page/)
+  assert.match(html, /data-tip-femur/)
   assert.doesNotMatch(html, /<iframe|<script|credit-card-number|support-rewards|\/support\/claim|Start over/)
 })
 
@@ -60,12 +61,11 @@ test('checkout is honestly disabled before configuration and does not falsely th
   assert.doesNotMatch(ready, /type="submit"[^>]*disabled/)
 })
 
-test('all four PDF FAQs are present, including equal access and support for mistaken tips', () => {
+test('the simplified tip jar omits the FAQ block and checkout note', () => {
   const { SupportContent } = load('../components/SupportContent.tsx')
   const html = renderToStaticMarkup(createElement(SupportContent))
-  for (const text of ['Where does it go?', 'Do I get anything extra?', 'Is it tax deductible?', 'Tipped by mistake?', 'Hosting, the domain and the daily email.', 'contact@orthodle.com']) assert.ok(html.includes(text))
-  assert.match(html, /same cases, the full archive and the same stats/)
-  assert.match(html, /isn&#x27;t a registered charity/)
+  for (const text of ['Where does it go?', 'Do I get anything extra?', 'Is it tax deductible?', 'Tipped by mistake?', 'tip-faq', 'tip-checkout-note']) assert.ok(!html.includes(text))
+  assert.match(html, /class="font-serif">Orthodle is free/)
 })
 
 test('the quiet card mounts only below completed-case actions and never in embedded/admin previews', () => {
@@ -83,9 +83,12 @@ test('the public footer loses hidden admin links and its support link is indepen
   const footer = read('../components/PublicFooter.tsx')
   assert.doesNotMatch(footer, /href="\/admin"|href="\/groups"/)
   assert.match(footer, /<SupportFooterLink \/>/)
+  assert.ok(footer.indexOf('<SupportFooterLink />') > footer.indexOf('Not medical advice.'))
+  assert.ok(footer.indexOf('<SupportFooterLink />') < footer.indexOf('mailto:contact@orthodle.com'))
   const link = read('../components/SupportFooterLink.tsx')
   assert.match(link, /useTipCheckoutReady/)
   assert.match(link, /href="\/support"/)
+  assert.match(link, /Feeling generous\? Support Orthodle!/)
   assert.doesNotMatch(link, /readTipDismissal|TIP_DISMISS_KEY/)
 })
 

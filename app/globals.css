@@ -2657,8 +2657,8 @@ a[class*=" rounded-full"] {
 .tip-donation-jar { display: flex; justify-content: center; align-items: center; }
 .tip-jar-art { display: block; width: 100%; max-width: 230px; height: auto; overflow: visible; }
 .tip-donation-copy { min-width: 0; }
-.tip-donation-copy h1 { margin: 0; font-size: 38px; font-weight: 400; line-height: 1.1; letter-spacing: -.035em; }
-.tip-donation-copy > p { margin: 14px 0 22px; color: var(--tip-muted); font-size: 15px; line-height: 1.65; }
+.tip-donation-copy h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
+.tip-donation-copy > p { margin: 12px 0 20px; color: var(--tip-ink); font-size: 16px; line-height: 1.55; letter-spacing: -.01em; }
 .tip-amounts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; padding: 0; border: 0; }
 .tip-amounts button { min-width: 0; min-height: 46px; padding: 9px 4px; border: 1px solid var(--tip-border); border-radius: 13px; background: var(--tip-card); color: var(--tip-ink); font-size: 14px; font-weight: 700; }
 .tip-amounts button[aria-pressed="true"] { border-color: var(--tip-green); background: var(--tip-selected); color: var(--tip-green); box-shadow: inset 0 0 0 1px var(--tip-green); }
@@ -2670,15 +2670,10 @@ a[class*=" rounded-full"] {
 .tip-custom-invalid { border-color: #b3512d; }
 .tip-primary-button { display: flex; width: 100%; min-height: 46px; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 10px 16px; border: 1px solid var(--tip-green); border-radius: 13px; background: var(--tip-green); color: #fff; font-size: 14px; font-weight: 600; line-height: 1.5; text-align: center; text-decoration: none; }
 .tip-primary-button:disabled { opacity: .58; }
-.tip-checkout-note { margin: 10px 0 0; color: var(--tip-muted); font-size: 12px; line-height: 1.6; }
 .tip-setup-note { margin: 8px 0 0; color: var(--tip-muted); font-size: 12px; line-height: 1.6; }
 .tip-error { margin: 8px 0 0; color: #a34424; font-size: 12px; line-height: 1.5; }
-.tip-faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 36px; padding: 28px 12px 0; }
-.tip-faq h2 { margin: 0 0 5px; font-size: 19px; font-weight: 600; line-height: 1.3; }
-.tip-faq p { margin: 0; color: var(--tip-muted); font-size: 13px; line-height: 1.65; }
-.tip-faq a, .tip-footer-link { text-decoration: underline; text-underline-offset: 3px; }
-.tip-faq a { color: var(--tip-green); }
-.tip-footer-link { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding-inline: 5px; color: var(--green); font-size: 10px; text-transform: none; letter-spacing: 0; }
+.tip-footer-support { display: flex; justify-content: center; }
+.tip-footer-link { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding-inline: 5px; color: var(--green); font-size: 11px; text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; }
 .tip-jar-card { display: flex; align-items: center; gap: 16px; margin-top: 16px; padding: 18px 20px; border: 1px solid #dfc78e; border-radius: 22px; background: var(--tip-pale-gold); }
 .tip-jar-art-small { flex: 0 0 72px; width: 72px; height: 88px; }
 .tip-card-copy { flex: 1; min-width: 0; }
@@ -2697,8 +2692,7 @@ a[class*=" rounded-full"] {
 :root[data-theme="dark"] .tip-error { color: #f1a381; }
 :root[data-arcade="on"] .bone-arcade[data-arcade-surface] .tip-design { --tip-ink: #d7f6eb; --tip-muted: #a7c6c0; --tip-card: #101b2c; --tip-border: #355652; --tip-green: #50e4ce; --tip-selected: #1c3f3d; --tip-glass: #1b3034; --tip-pale-gold: #292919; }
 :root[data-arcade="on"] .bone-arcade[data-arcade-surface] :is(.tip-donation-panel, .tip-amounts button, .tip-custom-field, .tip-primary-button, .tip-jar-card, .tip-gold-button) { border-radius: 2px; }
-:root[data-arcade="on"] .bone-arcade[data-arcade-surface] :is(.tip-donation-copy h1, .tip-card-copy h2, .tip-faq h2) { font-family: "Orthodle Pixel", monospace; font-size: 21px; line-height: 1.6; letter-spacing: -.035em; }
-:root[data-arcade="on"] .bone-arcade[data-arcade-surface] .tip-faq h2 { font-size: 12px; }
+:root[data-arcade="on"] .bone-arcade[data-arcade-surface] :is(.tip-donation-copy h1, .tip-card-copy h2) { font-family: "Orthodle Pixel", monospace; font-size: 21px; line-height: 1.6; letter-spacing: -.035em; }
 :root[data-arcade="on"] .bone-arcade[data-arcade-surface] .tip-card-copy h2 { font-size: 13px; }
 :root[data-arcade="on"] .bone-arcade[data-arcade-surface] :is(.tip-primary-button, .tip-gold-button) { background: #ffda4d; border-color: #c6a13b; color: #17201c; }
 :root[data-arcade="on"] .bone-arcade[data-arcade-surface] :is(.tip-card-copy p, .tip-not-now) { color: #d8d0a8; }
@@ -2708,9 +2702,8 @@ a[class*=" rounded-full"] {
   .tip-back { margin-bottom: 10px; }
   .tip-donation-panel { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 26px 22px; }
   .tip-donation-jar .tip-jar-art { max-width: 190px; }
-  .tip-donation-copy h1 { font-size: 36px; }
-  .tip-donation-copy > p { margin-top: 12px; }
-  .tip-faq { grid-template-columns: minmax(0, 1fr); gap: 21px; padding-inline: 6px; }
+  .tip-donation-copy h1 { font-size: 24px; }
+  .tip-donation-copy > p { margin-top: 12px; font-size: 14px; }
   .tip-jar-card { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 9px; padding: 18px 20px; }
   .tip-jar-art-small { width: 72px; height: 88px; }
   .tip-card-actions { margin-top: 2px; }
