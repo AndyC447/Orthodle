@@ -62,7 +62,7 @@ export function tipCookieOptions() {
 export function createTipCheckoutParams(cents: number, site: string) {
   if (!validTipCents(cents)) throw new Error('Invalid tip amount')
   return new URLSearchParams({
-    mode: 'payment', 'payment_method_types[0]': 'card',
+    mode: 'payment', 'allowed_payment_method_types[0]': 'card',
     'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': String(cents),
     'line_items[0][price_data][product_data][name]': 'Support Orthodle',
     'line_items[0][price_data][product_data][description]': 'An optional, one-time tip to help keep Orthodle online. Tips unlock no features.',

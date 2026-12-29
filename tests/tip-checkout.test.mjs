@@ -84,6 +84,8 @@ test('cancel returns restore that checkout amount even if another tab changed th
 test('the checkout request is one-time USD, server-priced, with canonical return URLs and no rewards', () => {
   const h = checkout(), params = h.createTipCheckoutParams(123, 'https://orthodle.com')
   assert.equal(params.get('mode'), 'payment')
+  assert.equal(params.get('allowed_payment_method_types[0]'), 'card')
+  assert.equal(params.has('payment_method_types[0]'), false)
   assert.equal(params.get('line_items[0][price_data][unit_amount]'), '123')
   assert.equal(params.get('line_items[0][price_data][currency]'), 'usd')
   assert.equal(params.get('customer_creation'), 'always')
