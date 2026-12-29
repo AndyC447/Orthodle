@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { TipJarIllustration } from '@/components/TipJarIllustration'
+import { TipThankYouCelebration } from '@/components/TipThankYouCelebration'
 import { DEFAULT_TIP_CENTS, formatTipAmount, parseTipDollars, restoreTipSelection, TIP_PRESETS, validTipCents } from '@/lib/tip-amount'
 import { dismissTipJar } from '@/lib/tip-dismissal'
 
@@ -74,28 +75,29 @@ export function SupportContent({ checkoutReady = false }: { checkoutReady?: bool
   }
 
   return <section className="tip-design tip-donation-page" aria-labelledby="support-title">
+    {confirmedAmount !== null && <TipThankYouCelebration />}
     <Link href="/" className="tip-back"><ArrowLeft size={15} aria-hidden="true" /> Back to the case</Link>
     <div className={`tip-donation-panel${confirmedAmount !== null ? ' tip-thank-you' : ''}`}>
       <div className="tip-donation-jar"><TipJarIllustration amount={(confirmedAmount ?? cents ?? 0) / 100} /></div>
       {confirmedAmount !== null ? <div role="status" className="tip-donation-copy">
-        <h1 id="support-title" className="font-serif">Thank you.</h1>
+        <h1 id="support-title" className="font-serif">Thank you!</h1>
         <p className="font-serif">Your {formatTipAmount(confirmedAmount)} tip goes toward keeping Orthodle online. A receipt is on its way to your email.</p>
-        <Link href="/" className="tip-primary-button">Back to the case</Link>
+        <Link href="/" className="tip-primary-button orthodle-home-tab-active font-serif">Back to the case</Link>
       </div> : <div className="tip-donation-copy">
         <h1 id="support-title" className="font-serif">Keep Orthodle running.</h1>
         <p className="font-serif">Orthodle is free and built by one medical student. If it&apos;s part of your day, a tip helps cover hosting.</p>
         <form onSubmit={openCheckout} noValidate>
           <fieldset className="tip-amounts"><legend className="sr-only">Choose a tip amount in US dollars</legend>
-            {TIP_PRESETS.map(value => <button key={value} type="button" aria-pressed={preset === value} disabled={opening || confirming} onClick={() => { setPreset(value); setCustom(''); setShowError(false); setError('') }}>{formatTipAmount(value)}</button>)}
+            {TIP_PRESETS.map(value => <button key={value} type="button" className={`font-serif ${preset === value ? 'orthodle-home-tab-active' : 'orthodle-home-tab'}`} aria-pressed={preset === value} disabled={opening || confirming} onClick={() => { setPreset(value); setCustom(''); setShowError(false); setError('') }}>{formatTipAmount(value)}</button>)}
           </fieldset>
-          <label htmlFor="tip-custom-amount" className="tip-other-label">Other amount</label>
+          <label htmlFor="tip-custom-amount" className="sr-only">Other amount</label>
           <div className={`tip-custom-field${invalidAmount ? ' tip-custom-invalid' : ''}`}><span aria-hidden="true">$</span>
-            <input id="tip-custom-amount" inputMode="decimal" autoComplete="off" maxLength={12} value={custom}
+            <input id="tip-custom-amount" inputMode="decimal" autoComplete="off" placeholder="Other amount" maxLength={12} value={custom}
               aria-invalid={invalidAmount} aria-describedby={invalidAmount ? 'tip-amount-error' : undefined} disabled={opening || confirming}
               onChange={event => { setCustom(event.target.value); setPreset(null); setShowError(true); setError('') }} />
           </div>
           {invalidAmount && <p id="tip-amount-error" className="tip-error" role="alert">Enter an amount of $1 or more.</p>}
-          <button type="submit" className="tip-primary-button" disabled={!checkoutReady || opening || confirming}>
+          <button type="submit" className="tip-primary-button orthodle-home-tab-active font-serif" disabled={!checkoutReady || opening || confirming}>
             {opening ? 'Opening checkout...' : confirming ? 'Confirming your tip...' : cents !== null ? `Tip ${formatTipAmount(cents)}` : 'Leave a tip'}
           </button>
           {!checkoutReady && <p className="tip-setup-note" role="status">Checkout is being set up. Please check back soon.</p>}

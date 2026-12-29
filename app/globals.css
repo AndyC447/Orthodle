@@ -2655,21 +2655,30 @@ a[class*=" rounded-full"] {
 .tip-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 16px; color: var(--tip-muted); text-decoration: none; font-size: 13px; }
 .tip-donation-panel { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 34px; align-items: center; padding: 34px; border: 1px solid var(--tip-border); border-radius: 26px; background: var(--tip-card); }
 .tip-donation-jar { display: flex; justify-content: center; align-items: center; }
-.tip-jar-art { display: block; width: 100%; max-width: 230px; height: auto; overflow: visible; }
+.tip-jar-art { display: block; width: 100%; max-width: 230px; height: auto; overflow: visible; filter: drop-shadow(0 12px 12px rgba(39, 50, 30, .1)); }
 .tip-donation-copy { min-width: 0; }
 .tip-donation-copy h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
 .tip-donation-copy > p { margin: 12px 0 20px; color: var(--tip-ink); font-size: 16px; line-height: 1.55; letter-spacing: -.01em; }
 .tip-amounts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; padding: 0; border: 0; }
-.tip-amounts button { min-width: 0; min-height: 46px; padding: 9px 4px; border: 1px solid var(--tip-border); border-radius: 13px; background: var(--tip-card); color: var(--tip-ink); font-size: 14px; font-weight: 700; }
-.tip-amounts button[aria-pressed="true"] { border-color: var(--tip-green); background: var(--tip-selected); color: var(--tip-green); box-shadow: inset 0 0 0 1px var(--tip-green); }
-.tip-other-label { display: block; margin-bottom: 6px; color: var(--tip-ink); font-size: 12px; font-weight: 600; }
+.tip-amounts button { min-width: 0; min-height: 46px; padding: 9px 4px; border: 1px solid var(--tip-border); border-radius: 16px; font-size: 14px; font-weight: 700; }
+.tip-amounts button:not(:disabled):hover, .tip-amounts button:focus-visible { background: linear-gradient(180deg, var(--green-3), #1f6448 34%, #184f39) !important; color: #fff !important; border-color: #184b36 !important; box-shadow: inset 0 1px 0 var(--button-top-highlight), 0 6px 14px rgba(16, 32, 24, .1); transform: translateY(-1px); }
 .tip-custom-field { display: flex; align-items: center; min-height: 46px; gap: 9px; border: 1px solid var(--tip-border); border-radius: 13px; background: var(--tip-card); padding: 0 12px; }
 .tip-custom-field > span { color: var(--tip-muted); }
 .tip-custom-field input { width: 100%; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--tip-ink); font-size: 16px; outline: none; box-shadow: none; }
+.tip-custom-field input::placeholder { color: var(--tip-muted); opacity: .72; }
 .tip-custom-field:focus-within { outline: 2px solid var(--tip-green); outline-offset: 3px; }
 .tip-custom-invalid { border-color: #b3512d; }
-.tip-primary-button { display: flex; width: 100%; min-height: 46px; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 10px 16px; border: 1px solid var(--tip-green); border-radius: 13px; background: var(--tip-green); color: #fff; font-size: 14px; font-weight: 600; line-height: 1.5; text-align: center; text-decoration: none; }
+.tip-primary-button { display: flex; width: 100%; min-height: 46px; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 10px 16px; border: 1px solid var(--tip-green); border-radius: 16px; color: #fff; font-size: 14px; font-weight: 700; line-height: 1.5; text-align: center; text-decoration: none; }
+.tip-primary-button:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.08); }
 .tip-primary-button:disabled { opacity: .58; }
+.tip-thank-you { border-color: #cbb075; box-shadow: 0 12px 38px rgba(165, 132, 56, .12), inset 0 1px 0 rgba(255, 255, 255, .65); }
+.tip-celebration { position: fixed; inset: 0; z-index: 100; pointer-events: none; overflow: hidden; }
+.tip-celebration-piece { position: absolute; top: -24px; border-radius: 1px; animation: tip-celebration-fall 3s cubic-bezier(.2, .55, .65, 1) both; will-change: transform; }
+.tip-celebration-star { clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%); }
+.tip-celebration-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0, rgba(236, 202, 125, .24), transparent 60%); animation: tip-celebration-glow 2s ease-out both; }
+@keyframes tip-celebration-fall { 0% { opacity: 0; transform: translate3d(0, -4vh, 0) rotate(0); } 8% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--tip-drift), 110vh, 0) rotate(var(--tip-spin)); } }
+@keyframes tip-celebration-glow { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tip-celebration { display: none; } .tip-primary-button:not(:disabled):hover, .tip-amounts button:not(:disabled):hover { transform: none; } }
 .tip-setup-note { margin: 8px 0 0; color: var(--tip-muted); font-size: 12px; line-height: 1.6; }
 .tip-error { margin: 8px 0 0; color: #a34424; font-size: 12px; line-height: 1.5; }
 .tip-footer-support { display: flex; justify-content: center; }
@@ -2694,7 +2703,8 @@ a[class*=" rounded-full"] {
 :root[data-arcade="on"] .bone-arcade[data-arcade-surface] :is(.tip-donation-panel, .tip-amounts button, .tip-custom-field, .tip-primary-button, .tip-jar-card, .tip-gold-button) { border-radius: 2px; }
 :root[data-arcade="on"] .bone-arcade[data-arcade-surface] :is(.tip-donation-copy h1, .tip-card-copy h2) { font-family: "Orthodle Pixel", monospace; font-size: 21px; line-height: 1.6; letter-spacing: -.035em; }
 :root[data-arcade="on"] .bone-arcade[data-arcade-surface] .tip-card-copy h2 { font-size: 13px; }
-:root[data-arcade="on"] .bone-arcade[data-arcade-surface] :is(.tip-primary-button, .tip-gold-button) { background: #ffda4d; border-color: #c6a13b; color: #17201c; }
+:root[data-arcade="on"] .bone-arcade[data-arcade-surface] :is(.tip-primary-button, .tip-gold-button), :root[data-arcade="on"] .bone-arcade[data-arcade-surface] .tip-amounts button:is([aria-pressed="true"], :hover, :focus-visible):not(:disabled) { background: #ffda4d !important; border-color: #c6a13b !important; color: #17201c !important; }
+:root[data-arcade="on"] .tip-celebration-piece { border-radius: 0; clip-path: none; width: 8px !important; height: 8px !important; }
 :root[data-arcade="on"] .bone-arcade[data-arcade-surface] :is(.tip-card-copy p, .tip-not-now) { color: #d8d0a8; }
 :root[data-arcade="on"] .bone-arcade[data-arcade-surface] .tip-custom-field input { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 @media (max-width: 639px) {
