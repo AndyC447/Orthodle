@@ -21,10 +21,8 @@ export function TipJarIllustration({ amount = 5, small = false }: { amount?: num
     <rect x="44" y="34" width="132" height="24" rx="9" fill="var(--tip-card)" stroke="var(--tip-green)" strokeWidth={small ? 8 : 5} />
     <path d="M40 112v72" stroke="var(--tip-card)" strokeWidth="6" strokeLinecap="round" />
     {!small && <><rect x="58" y="132" width="104" height="58" rx="8" fill="var(--tip-card)" stroke="var(--tip-green)" strokeWidth="3" />
-      <g data-tip-femur transform="translate(111 161) rotate(55) scale(.84)" stroke="#234c39" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M-6-15C-7-11-12-9-16-12C-21-15-19-22-14-24C-9-26-5-22-5-18L3-13L5-20C6-24 11-24 12-20L10-12C7-5 6 5 8 13L12 22C14 27 9 31 5 28L3 25C1 30-5 30-7 26C-9 22-4 18-2 14C0 6 1-5-1-9Z" fill="#fff5d8" />
-        <path d="M-5-18L3-13M3 25L3 20" fill="none" strokeWidth="2" />
-        <path d="M4-6C2 1 2 8 3 13" fill="none" stroke="#d4c298" strokeWidth="2" />
+      <g data-tip-femur transform="translate(110 161) rotate(60) scale(.095) translate(-300 -395)" stroke="#878571" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M278 78C295 83 308 88 315 67C324 40 347 30 367 37C394 45 405 70 399 91C394 112 382 118 365 112C345 105 338 123 332 151C302 279 294 443 307 636C309 666 316 679 337 679C351 678 353 684 352 702C352 729 343 749 327 754C309 760 292 743 276 736C258 728 247 740 229 736C205 731 196 713 203 692C208 676 225 670 237 657C259 631 258 579 261 514C262 409 270 300 269 216L263 152C262 136 242 121 239 107C233 85 261 63 281 66C297 67 304 82 293 81Z" fill="#f6f4ea" />
       </g></>}
   </svg>
 }
