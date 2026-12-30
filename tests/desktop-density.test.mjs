@@ -148,7 +148,8 @@ test('embedded case images and expanded image viewer are outside desktop resizin
 
 test('mobile tip card retains side-by-side art and copy with touch-sized controls', () => {
   const card = mobileRule('.tip-jar-card')
-  assert.equal(card['grid-template-columns'], '48px minmax(0, 1fr)')
+  assert.equal(card['grid-template-columns'], '44px minmax(0, 1fr)')
+  assert.equal(card.padding, '8px 10px')
   assert.equal(card['grid-template-areas'], '"jar copy" "jar actions"')
   assert.equal(mobileRule('.tip-card-actions')['justify-content'], 'flex-start')
   assert.equal(mobileRule('.tip-gold-button')['min-height'], '44px')

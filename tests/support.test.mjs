@@ -70,13 +70,16 @@ test('the simplified tip jar omits the FAQ block and checkout note', () => {
   assert.match(html, /class="font-serif">Orthodle is free/)
 })
 
-test('the compact tip card is first after teaching and case stats, never in embedded/admin previews', () => {
+test('the compact tip card sits between the case and correct answer, never in embedded/admin previews', () => {
   const home = read('../app/page.tsx'), position = home.indexOf('<SupportCallout />')
-  assert.ok(position > home.indexOf('{renderTeachingPoint(teachingPoint, dailyCase)}'))
+  assert.ok(position > home.indexOf('{showAnswerInputShell && <div'))
+  assert.ok(position < home.indexOf('ref={solvedCardRef}'))
+  assert.ok(position < home.indexOf('{renderTeachingPoint(teachingPoint, dailyCase)}'))
   assert.ok(position < home.indexOf('<SimilarCaseAction current={dailyCase} />'))
   assert.ok(position < home.indexOf('Share the case'))
   assert.match(home.slice(position - 90, position), /!isEmbeddedExample && !isAdminPreview/)
-  assert.ok(home.lastIndexOf('{showSolvedTeachingStep ? (', position) > home.lastIndexOf('{roundComplete && dailyCase && (', position))
+  assert.match(home.slice(position - 100, position), /roundComplete && dailyCase && !isEmbeddedExample && !isAdminPreview/)
+  assert.match(read('../components/SupportCallout.tsx'), /Built by one med student\. Tips help cover hosting costs!/)
   assert.equal((home.match(/<SupportCallout \/>/g) || []).length, 1)
   assert.doesNotMatch(read('../components/PublicImpactPage.tsx'), /SupportCallout/)
   assert.match(read('../components/SupportCallout.tsx'), /useTipCheckoutReady/)

@@ -481,7 +481,6 @@ function PlayPageContent() {
   const imageViewerChromeTimeoutRef = useRef<number | null>(null)
   const lastConfettiAtRef = useRef<number>(0)
   const streakIgnitionTimeoutRef = useRef<number | null>(null)
-  const railCompleteTimeoutRef = useRef<number | null>(null)
   const caseCardSettleTimeoutRef = useRef<number | null>(null)
   const anatomyChoiceSettleTimeoutRef = useRef<number | null>(null)
   const quickTakeawayAutoRevealTimeoutRef = useRef<number | null>(null)
@@ -495,7 +494,6 @@ function PlayPageContent() {
   const anatomyLockedNoticeTimeoutRef = useRef<number | null>(null)
   const previousAnatomyLockedRef = useRef<boolean | null>(null)
   const previousStreakRef = useRef<number>(0)
-  const previousTodayCompleteRef = useRef(false)
   const homeTabSnapMountRef = useRef(false)
   const imageTouchStartY = useRef<number | null>(null)
   const imageTouchStartX = useRef<number | null>(null)
@@ -551,7 +549,6 @@ function PlayPageContent() {
   const [showOrthodleInsight, setShowOrthodleInsight] = useState(false)
   const [showLocalhostReset, setShowLocalhostReset] = useState(false)
   const [showStreakIgnition, setShowStreakIgnition] = useState(false)
-  const [showRailCompleteMoment, setShowRailCompleteMoment] = useState(false)
   const [showCaseCardSettle, setShowCaseCardSettle] = useState(false)
   const [showSolvedTeachingStep, setShowSolvedTeachingStep] = useState(false)
   const [showSolvedInsightStep, setShowSolvedInsightStep] = useState(false)
@@ -1225,6 +1222,7 @@ function PlayPageContent() {
   )
 
   const roundComplete = gameWon || gameOver
+  const showAnswerInputShell = !roundComplete || (!isSurgicalAnatomyMode && guesses.length > 0)
   const statsCaseId = roundComplete && !isAdminPreview && !isEmbeddedExample ? dailyCase?.id : undefined
 
   useEffect(() => {
@@ -3160,31 +3158,12 @@ function PlayPageContent() {
     },
     [noAnatomyModeActiveToday, noResidentModeActiveToday]
   )
-  const visibleTodayLevels: Level[] = noResidentModeActiveToday
-    ? noAnatomyModeActiveToday
-      ? ['med_student']
-      : ['med_student', 'attending']
-    : noAnatomyModeActiveToday
-      ? ['med_student', 'resident']
-      : ['med_student', 'resident', 'attending']
-  const requiredDailyLevels = visibleTodayLevels.length
-  const todayCompletedLevels = new Set(
-    dailySummary.levels
-      .filter(
-        item =>
-          visibleTodayLevels.includes(item.level)
-      )
-      .map(item => item.level)
-  ).size
-  const todayComplete = todayCompletedLevels >= requiredDailyLevels
-  const dailyCompleteHeading = 'Daily cases complete'
   const onTodayCard = selectedDate === today
   const dailyCaseSolvedToday =
     dailySummary.levels.some(
       item => item.level === 'med_student'
     ) || (onTodayCard && selectedLevel === 'med_student' && roundComplete)
   const anatomyQuizLocked = !noAnatomyModeActiveToday && onTodayCard && !isAdminPreview && !dailyCaseSolvedToday
-  const showDailyCompleteCard = onTodayCard && todayComplete
   const resumeRoundIsCurrent = Boolean(
     resumeRound &&
       resumeRound.caseDate === selectedDate &&
@@ -3200,8 +3179,6 @@ function PlayPageContent() {
   const statsSummary = useMemo(() => getStatsSummary(), [dailySummary])
   const formatCelebrationStreakText = (count: number) =>
     count <= 1 ? '1 day streak started' : `${count} day streak!`
-  const dailyCompleteStreakText =
-    formatCelebrationStreakText(statsSummary.currentStreak)
   const selectedTaglines = useMemo(
     () =>
       ({
@@ -3315,21 +3292,6 @@ function PlayPageContent() {
 
     previousStreakRef.current = statsSummary.currentStreak
   }, [statsSummary.currentStreak])
-
-  useEffect(() => {
-    if (todayComplete && !previousTodayCompleteRef.current && justCompletedRound) {
-      setShowRailCompleteMoment(true)
-      if (railCompleteTimeoutRef.current) {
-        window.clearTimeout(railCompleteTimeoutRef.current)
-      }
-      railCompleteTimeoutRef.current = window.setTimeout(() => {
-        setShowRailCompleteMoment(false)
-        railCompleteTimeoutRef.current = null
-      }, 2600)
-    }
-
-    previousTodayCompleteRef.current = todayComplete
-  }, [todayComplete, justCompletedRound])
 
   useEffect(() => {
     if (typeof window === 'undefined' || loading || !dailyCase) {
@@ -3782,9 +3744,6 @@ function PlayPageContent() {
     return () => {
       if (streakIgnitionTimeoutRef.current) {
         window.clearTimeout(streakIgnitionTimeoutRef.current)
-      }
-      if (railCompleteTimeoutRef.current) {
-        window.clearTimeout(railCompleteTimeoutRef.current)
       }
       if (caseCardSettleTimeoutRef.current) {
         window.clearTimeout(caseCardSettleTimeoutRef.current)
@@ -4666,42 +4625,6 @@ function PlayPageContent() {
           }}
         >
       <section hidden={isEmbeddedExample} className={`orthodle-content-column orthodle-home-intro mx-auto w-full max-w-[700px] px-4 text-center sm:px-0 sm:pt-6 ${hasMobileInteraction ? 'pt-1.5 pb-0 sm:pb-1' : 'pt-2 pb-0.5'}`}>
-        {showDailyCompleteCard && (
-          <div
-            className={`orthodle-daily-complete-shell relative mt-3 w-full overflow-hidden rounded-[22px] px-3.5 py-3 text-center text-[#102018] sm:px-5 sm:py-4 ${showRailCompleteMoment ? 'orthodle-daily-complete-bloom orthodle-rail-complete' : ''}`}
-          >
-            <div className="px-8 sm:px-10">
-              <div className="min-w-0 text-center">
-                <div className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#a76325] sm:text-[12.5px]">
-                  {dailyCompleteHeading}
-                </div>
-                <div className="mt-2 flex justify-center">
-                  <div className={`orthodle-streak-chip inline-flex items-center justify-center gap-1.5 border border-[#dfb574] bg-[#fff8eb] px-3 py-1 text-[10px] font-semibold text-[#a76325] shadow-[0_8px_18px_rgba(103,44,15,0.08)] ${showStreakIgnition ? 'orthodle-streak-ignite' : ''}`}>
-                    <span aria-hidden="true">🔥</span>
-                    <span>{dailyCompleteStreakText}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            {requiredDailyLevels > 2 && (
-              <div className="mt-3 flex flex-wrap justify-center gap-2">
-                <Link
-                  href="/stats"
-                  className="orthodle-home-secondary-action rounded-xl px-3.5 py-1.5 text-[10px] font-semibold text-[#102018] shadow-[0_10px_20px_rgba(103,44,15,0.08)] transition hover:bg-white sm:px-4 sm:py-2 sm:text-[11px]"
-                >
-                  View stats
-                </Link>
-                <Link
-                  href="/archive"
-                  className="orthodle-home-secondary-action rounded-xl px-3.5 py-1.5 text-[10px] font-semibold text-[#102018] shadow-[0_10px_20px_rgba(103,44,15,0.08)] transition hover:bg-white sm:px-4 sm:py-2 sm:text-[11px]"
-                >
-                  Browse archive
-                </Link>
-              </div>
-            )}
-          </div>
-        )}
-
         {onTodayCard && (
           <StreakRewards summary={statsSummary} revision={gameWon && dailyCase ? dailyCase.id : ''} disabled={isAdminPreview || isEmbeddedExample} deferThankYou={showTutorial || imageExpanded} />
         )}
@@ -4927,7 +4850,7 @@ function PlayPageContent() {
             </div>
           ) : null}
 
-          <div className={`orthodle-panel-shell orthodle-home-card relative z-20 rounded-[24px] border bg-white px-3 py-3 shadow-[0_8px_18px_rgba(16,32,24,0.04)] transition-all duration-300 sm:px-5 sm:py-5 ${isTransitioningLevel ? 'translate-y-1 opacity-85' : 'translate-y-0 opacity-100'} ${showCaseCardSettle ? 'orthodle-case-card-settle' : ''}`}>
+          <div data-round-complete={roundComplete} className={`orthodle-panel-shell orthodle-home-card relative z-20 rounded-[24px] border bg-white px-3 py-3 shadow-[0_8px_18px_rgba(16,32,24,0.04)] transition-all duration-300 sm:px-5 sm:py-5 ${isTransitioningLevel ? 'translate-y-1 opacity-85' : 'translate-y-0 opacity-100'} ${showCaseCardSettle ? 'orthodle-case-card-settle' : ''}`}>
             <div
               className={`${isEmbeddedExample && visibleImages.length > 0 && imageRevealed && !imageHidden ? 'embedded-case-grid' : ''} ${homeSwipeDragging ? '' : 'transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]'}`}
               style={{
@@ -5144,14 +5067,15 @@ function PlayPageContent() {
                 ) : null}
               </div>
 
-              <div
+              {showAnswerInputShell && <div
+                data-round-complete={roundComplete}
                 className={`orthodle-home-input-shell relative z-20 ${
                   !roundComplete &&
                   ((isSurgicalAnatomyMode && selectedAnatomyLetters.length > 0) ||
                     (!isSurgicalAnatomyMode && guess.trim().length > 0))
                     ? 'orthodle-answer-bar-tension'
                     : ''
-                } ${visibleFindings.length > 0 || isSurgicalAnatomyMode ? 'mt-2.5' : 'mt-2.5'}`}
+                } ${roundComplete ? 'mt-2' : 'mt-2.5'}`}
               >
                 {dailyCase && !isSurgicalAnatomyMode && (
                   <GuessHistory guesses={guesses} />
@@ -5236,9 +5160,11 @@ function PlayPageContent() {
                     Continue to the {formatLevel(nextLevel)} case
                   </button>
                 )}
-              </div>
+              </div>}
             </div>
           </div>
+
+          {roundComplete && dailyCase && !isEmbeddedExample && !isAdminPreview && <SupportCallout />}
 
           {roundComplete && dailyCase && (
             <div
@@ -5250,13 +5176,13 @@ function PlayPageContent() {
               }
             >
               <div ref={solvedAnswerHeroRef} className="mt-1">
-                <div className={`relative overflow-hidden rounded-[20px] bg-[radial-gradient(circle_at_50%_22%,rgba(255,214,89,0.18),transparent_26%),linear-gradient(145deg,#0b4d36,#042f22)] px-4 py-4 text-center text-white shadow-[0_12px_28px_rgba(4,47,34,0.16)] sm:px-5 sm:py-5 ${justCompletedRound ? 'orthodle-answer-hero-reveal' : ''}`}>
+                <div className={`orthodle-answer-hero relative overflow-hidden rounded-[16px] bg-[radial-gradient(circle_at_50%_22%,rgba(255,214,89,0.18),transparent_26%),linear-gradient(145deg,#0b4d36,#042f22)] px-4 py-2.5 text-center text-white shadow-[0_12px_28px_rgba(4,47,34,0.16)] sm:py-3 ${justCompletedRound ? 'orthodle-answer-hero-reveal' : ''}`}>
                   <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle,#e9b93f_1.4px,transparent_1.4px)] [background-size:32px_32px]" />
                   <div className="relative">
                     <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#f0c247] sm:text-[10px]">
                       Correct answer
                     </div>
-                    <h3 className="mt-2 font-serif text-[23px] font-bold leading-tight tracking-[-0.04em] text-white sm:text-[29px]">
+                    <h3 className="mt-1 font-serif text-[20px] font-bold leading-tight tracking-[-0.04em] text-white sm:text-[24px]">
                       {dailyCase.answer}
                     </h3>
                     {!isChoiceQuestionCase(dailyCase) && (
@@ -5291,8 +5217,6 @@ function PlayPageContent() {
                       </div>
                     )}
                   </div>
-
-                  {!isEmbeddedExample && !isAdminPreview && <SupportCallout />}
 
                   {roundComplete && !isEmbeddedExample && !isAdminPreview && <SimilarCaseAction current={dailyCase} />}
 

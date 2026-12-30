@@ -187,7 +187,7 @@ export function Header() {
                       }`}
                     >
                       <span>Support Orthodle</span>
-                      <Heart size={15} aria-hidden="true" />
+                      <Heart size={15} className="shrink-0" strokeWidth={2} aria-hidden="true" />
                     </Link>
                   </div>
                 )}

@@ -1434,6 +1434,11 @@ textarea::placeholder {
   background: transparent;
 }
 
+.home-surface .orthodle-home-card[data-round-complete="true"] { padding-bottom: 10px; }
+.orthodle-home-input-shell[data-round-complete="true"] .orthodle-guess-history { margin-bottom: 0; }
+.orthodle-answer-hero .orthodle-streak-chip { min-height: 22px; margin-top: 6px; padding: 2px 8px; }
+.orthodle-answer-hero .orthodle-accepted-answers { margin-top: 6px; line-height: 1.4; }
+
 .orthodle-home-input {
   background: rgba(255, 255, 255, 0.94) !important;
   border-color: rgba(221, 208, 188, 0.9) !important;
@@ -2508,7 +2513,7 @@ a[class*=" rounded-full"] {
 
 /* Support stays quiet on learning pages; checkout choices have their own page. */
 .support-callout { display: grid; justify-items: center; gap: 8px; margin-top: 18px; padding: 18px 0 4px; border-top: 1px solid var(--line); }
-.support-menu-link svg { color: var(--orange); }
+.support-menu-link svg { width: 15px; height: 15px; flex-shrink: 0; color: currentColor; }
 .support-donation-badge { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 8px 14px; border: 1px solid #bc9550; border-radius: var(--control-radius); background: linear-gradient(165deg, #fff8e5 0%, #f4e3bc 42%, #e8cc94 100%); box-shadow: inset 0 1px 0 #fffdf6, inset 0 -2px 0 #ab7e2c24, 0 4px 12px #62441c12; color: #59401c; font-size: 12px; font-weight: 700; line-height: 1.2; text-decoration: none; transition: box-shadow 180ms ease, border-color 180ms ease; }
 .support-donation-badge::after { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 26%, #ffffff8c 43%, transparent 60%); transform: translateX(-140%); transition: transform 650ms ease; }
 .support-donation-badge:hover::after, .support-donation-badge:focus-visible::after { transform: translateX(140%); }
@@ -2683,8 +2688,8 @@ a[class*=" rounded-full"] {
 .tip-error { margin: 8px 0 0; color: #a34424; font-size: 12px; line-height: 1.5; }
 .tip-footer-support { display: flex; justify-content: center; }
 .tip-footer-link { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding-inline: 5px; color: var(--green); font-size: 11px; text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; }
-.tip-jar-card { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; grid-template-areas: "jar copy actions"; align-items: center; gap: 12px; margin: 10px 0; padding: 12px 14px; border: 1px solid #dfc78e; border-radius: 16px; background: var(--tip-pale-gold); }
-.tip-jar-art-small { grid-area: jar; width: 54px; height: 66px; }
+.tip-jar-card { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-areas: "jar copy actions"; align-items: center; gap: 10px; margin: 6px 0; padding: 8px 12px; border: 1px solid #dfc78e; border-radius: 16px; background: var(--tip-pale-gold); }
+.tip-jar-art-small { grid-area: jar; width: 46px; height: 56px; }
 .tip-card-copy { grid-area: copy; min-width: 0; }
 .tip-card-copy h2 { margin: 0 0 3px; font-size: 17px; font-weight: 600; line-height: 1.25; }
 .tip-card-copy p { margin: 0; color: #675735; font-size: 12px; line-height: 1.4; }
@@ -2714,9 +2719,9 @@ a[class*=" rounded-full"] {
   .tip-donation-jar .tip-jar-art { max-width: 190px; }
   .tip-donation-copy h1 { font-size: 24px; }
   .tip-donation-copy > p { margin-top: 12px; font-size: 14px; }
-  .tip-jar-card { grid-template-columns: 48px minmax(0, 1fr); grid-template-areas: "jar copy" "jar actions"; column-gap: 10px; row-gap: 4px; padding: 12px; }
-  .tip-jar-art-small { width: 48px; height: 59px; }
-  .tip-card-copy h2 { font-size: 16px; }
+  .tip-jar-card { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "jar copy" "jar actions"; column-gap: 10px; row-gap: 2px; padding: 8px 10px; }
+  .tip-jar-art-small { width: 44px; height: 54px; }
+  .tip-card-copy h2 { font-size: 15px; }
   .tip-card-actions { justify-content: flex-start; }
   .tip-gold-button, .tip-not-now { min-height: 44px; }
 }
@@ -2738,7 +2743,6 @@ a[class*=" rounded-full"] {
   .orthodle-content-column .orthodle-home-rail-inner { padding: 4px; border-radius: 18px; }
   .orthodle-content-column :is(.orthodle-home-tab, .orthodle-home-tab-active) { min-height: 36px; padding-block: 7px; border-radius: 13px; }
   .orthodle-content-column :is(.orthodle-home-tab, .orthodle-home-tab-active), .orthodle-content-column :is(.orthodle-home-tab, .orthodle-home-tab-active) .font-serif { font-size: 12px; }
-  .home-surface .orthodle-daily-complete-shell { margin-top: 8px; padding: 12px 15px; border-radius: 18px; }
   .archive-calendar-page .archive-calendar-shell { padding: 14px; }
   .archive-calendar-page .public-section-title { font-size: 21px; }
   .archive-calendar-page .archive-day { min-height: 80px; padding: 8px; border-radius: 10px; }

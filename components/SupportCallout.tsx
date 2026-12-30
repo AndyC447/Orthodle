@@ -30,7 +30,7 @@ function TipJarCard() {
   if (hidden) return dismissedAt ? <div className="tip-design tip-dismissed" role="status">No problem. We won&apos;t ask again for 30 days. <button onClick={() => { if (undoTipDismissal(dismissedAt)) setDismissedAt(null) }}>Undo</button></div> : null
   return <aside className="tip-design tip-jar-card" aria-labelledby="tip-card-heading">
     <TipJarIllustration small />
-    <div className="tip-card-copy"><h2 id="tip-card-heading" className="font-serif">Enjoying Orthodle?</h2><p>It&apos;s free for everyone. Tips help cover hosting.</p></div>
+    <div className="tip-card-copy"><h2 id="tip-card-heading" className="font-serif">Enjoying Orthodle?</h2><p>Built by one med student. Tips help cover hosting costs!</p></div>
     <div className="tip-card-actions"><Link className="tip-gold-button" href="/support">Leave a tip</Link><button className="tip-not-now" onClick={() => setDismissedAt(dismissTipJar())}>Not now</button></div>
   </aside>
 }
