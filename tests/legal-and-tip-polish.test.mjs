@@ -53,6 +53,15 @@ test('Interviews replaces visible ERAS labels and preserves existing route desti
   assert.match(read('components/PublicImpactPage.tsx'), /Many case ideas come from diagnoses I came across during my sub internships\./)
 })
 
+test('public introduction, metadata, footer and legal pages omit institutional references', () => {
+  for (const path of ['components/PublicImpactPage.tsx', 'components/PublicFooter.tsx', 'app/impact/page.tsx', 'lib/legal-content.ts', 'app/privacy/page.tsx', 'app/terms/page.tsx']) {
+    assert.doesNotMatch(read(path), /ucla|geffen/i)
+  }
+  assert.match(read('components/PublicImpactPage.tsx'), /I am a fourth-year medical student applying into Orthopedic Surgery\./)
+  assert.match(read('components/PublicFooter.tsx'), /Not medical advice\./)
+  assert.match(read('lib/legal-content.ts'), /Orthodle is an independent project\./)
+})
+
 test('tip selection and hover are separate states, including Arcade overrides', () => {
   const css = read('app/globals.css')
   assert.match(css, /\.tip-amounts button\[aria-pressed="false"\] \{ background: transparent !important/)

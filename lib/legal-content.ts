@@ -43,7 +43,7 @@ export const privacySections: LegalSection[] = [
 
 export const termsSections: LegalSection[] = [
   { title: 'Not medical advice', paragraphs: ['Orthodle is for education and entertainment only. It is not medical advice, does not create a doctor and patient relationship, and should not be used to diagnose or treat anyone. Content may be simplified, incomplete, outdated or wrong. Always rely on qualified professionals, current guidelines and your own clinical training. In an emergency, call 911 or your local emergency number.'] },
-  { title: 'No affiliation', paragraphs: ['Orthodle is an independent project. It is not affiliated with, sponsored by or endorsed by UCLA Health or the David Geffen School of Medicine at UCLA. Any mention of UCLA only describes the creator\'s background. The views and content on this site do not represent those institutions.', 'Orthodle is also not affiliated with the publishers, websites or authors credited or linked on the site unless we say so.'] },
+  { title: 'No affiliation', paragraphs: ['Orthodle is an independent project. It is not affiliated with the publishers, websites or authors credited or linked on the site unless we say so.'] },
   { title: 'About the cases', paragraphs: ['Case vignettes are written for teaching. They are not descriptions of real patients, and any resemblance to a real person is unintended.'] },
   { title: 'Using the site', paragraphs: ['You must be at least 13 to use Orthodle. Please do not:', 'Keep your password private. You are responsible for activity under your login. We may remove content, names, groups or accounts that break these terms.'], bullets: [
     'Post or send patient information, or anything unlawful, abusive or misleading.',

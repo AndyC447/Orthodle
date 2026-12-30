@@ -5,7 +5,7 @@ import { PublicImpactPage } from '@/components/PublicImpactPage'
 export const metadata: Metadata = {
   title: 'Interviews | Orthodle',
   description:
-    'About Orthodle, a daily orthopedics case-learning platform created by a fourth-year medical student at UCLA. Explore its reach, published cases, and teaching examples.',
+    'About Orthodle, a daily orthopedics case-learning platform created by a fourth-year medical student. Explore its reach, published cases, and teaching examples.',
 }
 
 // Include the curated examples in the initial HTML, without a client loading phase.

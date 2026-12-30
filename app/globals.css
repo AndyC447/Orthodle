@@ -2705,7 +2705,6 @@ a[class*=" rounded-full"] {
 .tip-footer-link { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding-inline: 5px; color: var(--green); font-size: 11px; text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; }
 .public-footer { margin-top: 24px; padding: 18px 16px 12px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font-size: 11px; line-height: 1.6; }
 .public-footer-disclaimer { text-wrap: balance; }
-.public-footer-affiliation { display: block; margin-top: 3px; font-size: 10px; }
 .public-footer-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 20px; margin-top: 10px; }
 .public-footer-links nav { display: flex; gap: 16px; align-items: center; }
 .public-footer .orthodle-privacy-link, .public-footer-email, .public-footer .tip-footer-link { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0; font-size: 11px; line-height: 1.4; letter-spacing: 0; text-decoration: none; }

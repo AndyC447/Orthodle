@@ -16,7 +16,7 @@ import { restoreAdminSession } from '@/lib/admin-session-client'
 
 const ABOUT_TEXT_STORAGE_KEY = 'orthodle_admin_impact_about_text_v1'
 const TOP_CITIES_STORAGE_KEY = 'orthodle_live_stat_impact_top_cities_v1'
-const DEFAULT_ABOUT_TEXT = `I am a fourth-year medical student at UCLA applying into Orthopedic Surgery.
+const DEFAULT_ABOUT_TEXT = `I am a fourth-year medical student applying into Orthopedic Surgery.
 
 I built Orthodle as a way to combine my interest in website design, teaching, daily puzzle games, and orthopedic learning.
 
