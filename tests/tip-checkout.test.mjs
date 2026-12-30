@@ -22,7 +22,7 @@ function checkout(overrides = {}, fetch = () => { throw new Error('Unexpected ne
 
 test('PDF presets, dollar parsing and the exact supplied fill formula are preserved', () => {
   assert.deepEqual(amount.TIP_PRESETS, [300, 500, 1000, 2500])
-  assert.equal(amount.DEFAULT_TIP_CENTS, 500)
+  assert.equal(amount.DEFAULT_TIP_CENTS, null)
   for (const [value, expected] of [['1', 100], ['1.2', 120], ['1.23', 123], ['25', 2500], ['0.50', null], ['', null], ['1.234', null], ['1e2', null], ['-5', null], ['5x', null]]) assert.equal(amount.parseTipDollars(value), expected)
   for (const invalid of [0, 50, 100.1, '500', NaN, Infinity, -100]) assert.equal(amount.validTipCents(invalid), false)
   assert.equal(amount.formatTipAmount(500), '$5'); assert.equal(amount.formatTipAmount(123), '$1.23')
@@ -92,8 +92,14 @@ test('cancel returns restore that checkout amount even if another tab changed th
   assert.deepEqual(amount.restoreTipSelection({ preset: 2500, custom: '' }, 500), { preset: 500, custom: '' })
   assert.deepEqual(amount.restoreTipSelection({ preset: null, custom: '1.20' }, 120), { preset: null, custom: '1.20' })
   assert.deepEqual(amount.restoreTipSelection(null, 123), { preset: null, custom: '1.23' })
-  assert.deepEqual(amount.restoreTipSelection({ preset: 300, custom: '' }, 50), { preset: 300, custom: '' })
-  assert.deepEqual(amount.restoreTipSelection({ preset: 9999, custom: '' }), { preset: 500, custom: '' })
+  assert.deepEqual(amount.restoreTipSelection({ preset: 300, custom: '' }, 50), { preset: null, custom: '' })
+  assert.deepEqual(amount.restoreTipSelection({ preset: 9999, custom: '' }), { preset: null, custom: '' })
+})
+
+test('fresh visits never restore a previous selection or preselect a donation', () => {
+  for (const saved of [null, { preset: 500, custom: '' }, { preset: null, custom: '10' }, { preset: null, custom: 'invalid' }]) {
+    assert.deepEqual(amount.restoreTipSelection(saved), { preset: null, custom: '' })
+  }
 })
 
 test('the checkout request is one-time USD, server-priced, with canonical return URLs and no rewards', () => {

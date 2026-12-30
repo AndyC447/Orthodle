@@ -1,5 +1,5 @@
 export const TIP_PRESETS = [300, 500, 1000, 2500] as const
-export const DEFAULT_TIP_CENTS = 500
+export const DEFAULT_TIP_CENTS: number | null = null
 export const MAX_TIP_CENTS = 99_999_999
 
 export function validTipCents(value: unknown): value is number {
@@ -31,7 +31,5 @@ export function restoreTipSelection(saved: unknown, canceledCents: unknown = nul
     return TIP_PRESETS.includes(canceledCents as typeof TIP_PRESETS[number])
       ? { preset: canceledCents, custom: '' } : { preset: null, custom: (canceledCents / 100).toFixed(2) }
   }
-  if (custom !== null) return { preset: null, custom }
-  if (TIP_PRESETS.includes(value?.preset as typeof TIP_PRESETS[number])) return { preset: value!.preset as number, custom: '' }
-  return { preset: DEFAULT_TIP_CENTS, custom: '' }
+  return { preset: null, custom: '' }
 }

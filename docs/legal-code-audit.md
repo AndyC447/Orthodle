@@ -36,3 +36,7 @@ The owner approved correcting factual mismatches while holding unverified claims
 ## Still On Hold
 
 Full deletion assurance; historical database/log password verification; actual provider retention/region configuration; per-image licenses; and real subscriber unsubscribe testing. No code or legal-copy change can by itself certify legal compliance. The owner should have qualified counsel review the policy and terms, especially liability, retention and international/privacy obligations.
+
+## Subsequent Presentation Update
+
+At the owner's request, the Privacy link inside the tip form was removed. Privacy and Terms remain accessible in the shared footer on the support page. New visits start with no amount selected; session-stored choices are used only to restore a canceled checkout amount. The footer now groups its utility links in a compact row, and the Interviews introduction separates purpose, process and fictional-case/image-credit disclosure without removing that disclosure.

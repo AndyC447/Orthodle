@@ -28,10 +28,10 @@ export function SupportContent({ checkoutReady = false }: { checkoutReady?: bool
   useEffect(() => {
     const query = new URLSearchParams(window.location.search)
     let stored: { preset?: number | null; custom?: string } | null = null
-    try { stored = JSON.parse(window.sessionStorage.getItem(AMOUNT_STORAGE) || 'null') } catch { /* Default amount remains usable. */ }
+    try { stored = JSON.parse(window.sessionStorage.getItem(AMOUNT_STORAGE) || 'null') } catch { /* Start with no amount selected. */ }
     const selection = restoreTipSelection(stored, query.get('checkout') === 'canceled' ? Number(query.get('amount')) : null)
     setPreset(selection.preset); setCustom(selection.custom)
-    if (selection.preset === null && parseTipDollars(selection.custom) === null) setShowError(true)
+    setShowError(Boolean(selection.custom.trim()) && parseTipDollars(selection.custom) === null)
     setRestored(true)
     if (query.get('checkout') !== 'success') return
     const sessionId = query.get('session_id')
@@ -85,7 +85,7 @@ export function SupportContent({ checkoutReady = false }: { checkoutReady?: bool
         <Link href="/" className="tip-primary-button orthodle-home-tab-active font-serif">Back to the case</Link>
       </div> : <div className="tip-donation-copy">
         <h1 id="support-title" className="font-serif">Keep Orthodle running.</h1>
-        <p className="font-serif">Orthodle is free and built by one medical student. If it&apos;s part of your day, a tip helps cover hosting.</p>
+        <p className="font-serif">Orthodle is free and built by one medical student. If it&apos;s part of your day, a tip helps cover hosting and is greatly appreciated!</p>
         <form onSubmit={openCheckout} noValidate>
           <fieldset className="tip-amounts"><legend className="sr-only">Choose a tip amount in US dollars</legend>
             {TIP_PRESETS.map(value => <button key={value} type="button" className={`font-serif ${preset === value ? 'orthodle-home-tab-active' : 'orthodle-home-tab'}`} aria-pressed={preset === value} disabled={opening || confirming} onClick={() => { setPreset(value); setCustom(''); setShowError(false); setError('') }}>{formatTipAmount(value)}</button>)}
@@ -96,11 +96,10 @@ export function SupportContent({ checkoutReady = false }: { checkoutReady?: bool
               aria-invalid={invalidAmount} aria-describedby={invalidAmount ? 'tip-amount-error' : undefined} disabled={opening || confirming}
               onChange={event => { setCustom(event.target.value); setPreset(null); setShowError(true); setError('') }} />
           </div>
-          {invalidAmount && <p id="tip-amount-error" className="tip-error" role="alert">Enter an amount of $1 or more.</p>}
+          {invalidAmount && <p id="tip-amount-error" className="tip-error" role="alert">Choose a tip amount or enter $1 or more.</p>}
           <button type="submit" className="tip-primary-button orthodle-home-tab-active font-serif" disabled={!checkoutReady || opening || confirming}>
             {opening ? 'Opening checkout...' : confirming ? 'Confirming your tip...' : cents !== null ? `Tip ${formatTipAmount(cents)}` : 'Leave a tip'}
           </button>
-          <Link href="/privacy" className="orthodle-privacy-link">Privacy</Link>
           {!checkoutReady && <p className="tip-setup-note" role="status">Checkout is being set up. Please check back soon.</p>}
           {error && <p role="alert" className="tip-error">{error}</p>}
         </form>

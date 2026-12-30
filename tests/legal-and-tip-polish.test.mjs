@@ -37,11 +37,12 @@ test('legal content includes all sections but no unsupported automatic-deletion 
   assert.match(JSON.stringify(exports.termsSections), /do not unlock features/)
 })
 
-test('privacy is visible alongside collection forms, checkout and in the public footer', () => {
-  for (const path of ['components/DailyEmailDialog.tsx', 'components/SupportContent.tsx', 'app/page.tsx', 'app/groups/page.tsx', 'components/PublicFooter.tsx']) {
+test('privacy remains beside collection forms and in the footer, not inside the tip card', () => {
+  for (const path of ['components/DailyEmailDialog.tsx', 'app/page.tsx', 'app/groups/page.tsx', 'components/PublicFooter.tsx']) {
     assert.match(read(path), /href="\/privacy"[^>]*>Privacy</)
   }
   assert.match(read('components/PublicFooter.tsx'), /href="\/terms">Terms</)
+  assert.doesNotMatch(read('components/SupportContent.tsx'), /href="\/privacy"/)
 })
 
 test('Interviews replaces visible ERAS labels and preserves existing route destinations', () => {

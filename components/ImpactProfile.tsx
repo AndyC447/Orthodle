@@ -9,13 +9,29 @@ export function ImpactProfile({ aboutText, metrics, loading, topCities, statsErr
   topCities: string[]
   statsError: boolean
 }) {
+  const paragraphs = aboutText.split(/\n{2,}/).map(text => text.trim()).filter(Boolean)
+  const caseNote = 'The patients and details are fictional, and the images come from outside sources credited with each case.'
+  const hasStructuredStory = paragraphs.length === 3 && paragraphs[2].includes(caseNote)
   return (
     <article className="impact-profile" aria-labelledby="impact-profile-title">
       <div className="impact-introduction">
         <h1 id="impact-profile-title" className="impact-profile-title font-serif">About Orthodle</h1>
-        <div className="impact-copy">
-          {aboutText.split(/\n{2,}/).map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-        </div>
+        {hasStructuredStory ? <>
+          <p className="impact-profile-lead font-serif">{paragraphs[0]}</p>
+          <div className="impact-story-grid impact-copy">
+            <section className="impact-story-block">
+              <h2 className="impact-story-label">Why I built it</h2>
+              <p>{paragraphs[1]}</p>
+            </section>
+            <section className="impact-story-block">
+              <h2 className="impact-story-label">How cases take shape</h2>
+              <p>{paragraphs[2].replace(caseNote, '').replace(/\s{2,}/g, ' ').trim()}</p>
+            </section>
+          </div>
+          <aside className="impact-case-note"><p>{caseNote}</p></aside>
+        </> : <div className="impact-copy">
+          {paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+        </div>}
       </div>
 
       <section className="impact-snapshot" aria-labelledby="impact-snapshot-title">
