@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { Check, Mail, X } from 'lucide-react'
+import Link from 'next/link'
 
 export function DailyEmailDialog({
   sourcePath,
@@ -123,6 +124,7 @@ export function DailyEmailDialog({
             >
               {saving ? 'Signing up…' : 'Sign me up'}
             </button>
+            <Link href="/privacy" className="orthodle-privacy-link">Privacy</Link>
           </form>
         )}
       </div>

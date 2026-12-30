@@ -5,6 +5,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()
 
   return [
+    { url: `${baseUrl}/privacy`, lastModified: new Date('2026-12-29'), changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/terms`, lastModified: new Date('2026-12-29'), changeFrequency: 'yearly', priority: 0.3 },
     {
       url: `${baseUrl}/`,
       lastModified: now,

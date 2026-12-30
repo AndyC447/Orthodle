@@ -3,7 +3,7 @@ import { getCachedImpactExamples } from '@/lib/impact-examples-server'
 import { PublicImpactPage } from '@/components/PublicImpactPage'
 
 export const metadata: Metadata = {
-  title: 'About Orthodle',
+  title: 'Interviews | Orthodle',
   description:
     'About Orthodle, a daily orthopedics case-learning platform created by a fourth-year medical student at UCLA. Explore its reach, published cases, and teaching examples.',
 }

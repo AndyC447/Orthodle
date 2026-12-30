@@ -3130,7 +3130,7 @@ function PlayPageContent() {
         ...(noAnatomyModeActiveToday
           ? [{ type: 'link' as const, href: '/archive', label: 'ARCHIVES' }]
           : [{ type: 'level' as const, key: 'attending' as const, label: attendingTabLabel }]),
-        { type: 'link' as const, href: '/impact', label: 'ERAS', subtitle: '' },
+        { type: 'link' as const, href: '/impact', label: 'Interviews', subtitle: '' },
       ]
       return tabs
     },
@@ -5349,6 +5349,7 @@ function PlayPageContent() {
                             {isSavingFeedback ? 'Sending...' : 'Send'}
                           </button>
                         </div>
+                        <Link href="/privacy" className="orthodle-privacy-link">Privacy</Link>
                         {feedbackStatus && (
                           <p className="mt-2 text-center text-[11.5px] leading-4 text-[#637268]">{feedbackStatus}</p>
                         )}

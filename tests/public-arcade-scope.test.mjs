@@ -39,7 +39,7 @@ test('public ERAS uses the arcade theme scope', () => {
 
 test('public ERAS shares the Daily Case content width and mobile gutters', () => {
   const html = renderToStaticMarkup(createElement(exports.PublicImpactPage))
-  const shell = html.match(/<section[^>]*class="orthodle-eras-page[^"]*"[^>]*>/)?.[0]
+  const shell = html.match(/<section[^>]*class="[^"]*orthodle-eras-page[^"]*"[^>]*>/)?.[0]
   assert.ok(shell)
   assert.match(shell, /mx-auto w-full max-w-\[700px\] px-4 pt-0 pb-3 sm:px-0 sm:pb-8/)
   assert.doesNotMatch(html, /max-w-6xl|lg:grid-cols-|lg:border-l|lg:pl-8/)

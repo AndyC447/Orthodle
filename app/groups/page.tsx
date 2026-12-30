@@ -5185,6 +5185,7 @@ export default function GroupsPage() {
                         ? 'Create account'
                         : 'Sign in'}
                   </button>
+                  <Link href="/privacy" className="orthodle-privacy-link">Privacy</Link>
                 </div>
               )}
 

@@ -9,7 +9,7 @@ import { SectionPagePreview } from '@/components/SectionPagePreview'
 const sections = [
   { href: '/', label: 'Daily Case', detail: 'A new challenge every day' },
   { href: '/archive', label: 'Archives', detail: 'Explore previous cases' },
-  { href: '/impact', label: 'ERAS', detail: 'The story behind Orthodle' },
+  { href: '/impact', label: 'Interviews', detail: 'The story behind Orthodle' },
 ]
 
 export function SectionNavigation({ active }: { active: string }) {
