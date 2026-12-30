@@ -80,3 +80,14 @@ test('jar gains dimensional coins, glass highlights and a raised femur label wit
   assert.match(jar, /tipJarLevel\(amount\)/)
   assert.doesNotMatch(jar, /https?:\/\//)
 })
+
+test('mobile support page places the smaller jar beside its introduction above full-width controls', () => {
+  const css = read('app/globals.css')
+  assert.match(read('components/SupportContent.tsx'), /className="tip-donation-intro"/)
+  assert.match(css, /\.tip-donation-panel \{ grid-template-columns: 72px minmax\(0, 1fr\); gap: 14px 12px; padding: 18px 16px;/)
+  assert.match(css, /\.tip-donation-intro \{ grid-column: 2; min-width: 0;/)
+  assert.match(css, /\.tip-donation-copy form \{ grid-column: 1 \/ -1;/)
+  assert.match(css, /\.tip-donation-jar \.tip-jar-art \{ max-width: 72px;/)
+  assert.match(css, /\.tip-amounts button \{[^}]*min-height: 46px;/)
+  assert.match(css, /\.tip-custom-field input \{[^}]*font-size: 16px;/)
+})

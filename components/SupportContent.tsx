@@ -84,8 +84,10 @@ export function SupportContent({ checkoutReady = false }: { checkoutReady?: bool
         <p className="font-serif">Your {formatTipAmount(confirmedAmount)} tip goes toward keeping Orthodle online. A receipt is on its way to your email.</p>
         <Link href="/" className="tip-primary-button orthodle-home-tab-active font-serif">Back to the case</Link>
       </div> : <div className="tip-donation-copy">
+        <div className="tip-donation-intro">
         <h1 id="support-title" className="font-serif">Keep Orthodle running.</h1>
         <p className="font-serif">Orthodle is free and built by one medical student. If it&apos;s part of your day, a tip helps cover hosting and is greatly appreciated!</p>
+        </div>
         <form onSubmit={openCheckout} noValidate>
           <fieldset className="tip-amounts"><legend className="sr-only">Choose a tip amount in US dollars</legend>
             {TIP_PRESETS.map(value => <button key={value} type="button" className={`font-serif ${preset === value ? 'orthodle-home-tab-active' : 'orthodle-home-tab'}`} aria-pressed={preset === value} disabled={opening || confirming} onClick={() => { setPreset(value); setCustom(''); setShowError(false); setError('') }}>{formatTipAmount(value)}</button>)}

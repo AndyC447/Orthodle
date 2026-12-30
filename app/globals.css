@@ -2673,7 +2673,7 @@ a[class*=" rounded-full"] {
 .tip-jar-art { display: block; width: 100%; max-width: 230px; height: auto; overflow: visible; filter: drop-shadow(0 12px 12px rgba(39, 50, 30, .1)); }
 .tip-donation-copy { min-width: 0; }
 .tip-donation-copy h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
-.tip-donation-copy > p { margin: 12px 0 20px; color: var(--tip-ink); font-size: 16px; line-height: 1.55; letter-spacing: -.01em; }
+.tip-donation-copy > p, .tip-donation-intro > p { margin: 12px 0 20px; color: var(--tip-ink); font-size: 16px; line-height: 1.55; letter-spacing: -.01em; }
 .tip-amounts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; padding: 0; border: 0; }
 .tip-amounts button { min-width: 0; min-height: 46px; padding: 9px 4px; border: 1px solid var(--tip-border); border-radius: 16px; font-size: 14px; font-weight: 700; }
 .tip-amounts button[aria-pressed="false"] { background: transparent !important; color: var(--tip-ink) !important; box-shadow: none; }
@@ -2751,10 +2751,17 @@ a[class*=" rounded-full"] {
 @media (max-width: 639px) {
   .tip-donation-page { padding-top: 14px; }
   .tip-back { margin-bottom: 10px; }
-  .tip-donation-panel { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 26px 22px; }
-  .tip-donation-jar .tip-jar-art { max-width: 190px; }
-  .tip-donation-copy h1 { font-size: 24px; }
-  .tip-donation-copy > p { margin-top: 12px; font-size: 14px; }
+  .tip-donation-panel { grid-template-columns: 72px minmax(0, 1fr); gap: 14px 12px; padding: 18px 16px; }
+  .tip-donation-panel:not(.tip-thank-you) .tip-donation-copy { display: contents; }
+  .tip-donation-jar { grid-column: 1; grid-row: 1; }
+  .tip-donation-jar .tip-jar-art { max-width: 72px; }
+  .tip-donation-intro { grid-column: 2; min-width: 0; }
+  .tip-donation-copy h1 { font-size: 20px; }
+  .tip-donation-copy > p, .tip-donation-intro > p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; }
+  .tip-donation-copy form { grid-column: 1 / -1; min-width: 0; }
+  .tip-thank-you .tip-donation-copy { grid-column: 2; }
+  .tip-amounts { margin-bottom: 10px; }
+  .tip-donation-panel .tip-primary-button { margin-top: 10px; }
   .tip-jar-card { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "jar copy" "jar actions"; column-gap: 10px; row-gap: 2px; padding: 8px 10px; }
   .tip-jar-art-small { width: 44px; height: 54px; }
   .tip-card-copy h2 { font-size: 15px; }
