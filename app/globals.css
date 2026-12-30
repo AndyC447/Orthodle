@@ -2706,6 +2706,10 @@ a[class*=" rounded-full"] {
 .tip-design :is(button, a):focus-visible { outline: 2px solid var(--tip-green); outline-offset: 3px; }
 :root[data-theme="dark"] .tip-design { --tip-green: #86c1a4; --tip-selected: #233c30; --tip-glass: #21372c; --tip-pale-gold: #302b20; --tip-gold: #d7b775; }
 :root[data-theme="dark"] .tip-primary-button { background: #245f42; border-color: #71b495; color: #fff; }
+:root[data-theme="dark"] .tip-amounts button[aria-pressed="false"] { background: transparent !important; color: var(--tip-ink) !important; box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="dark"] .tip-amounts button[aria-pressed="false"]:not(:disabled):hover { background: var(--tip-selected) !important; border-color: var(--tip-green) !important; }
+}
 :root[data-theme="dark"] .tip-jar-card { border-color: #79623b; }
 :root[data-theme="dark"] :is(.tip-card-copy p, .tip-not-now) { color: #d4c4a3; }
 :root[data-theme="dark"] .tip-error { color: #f1a381; }
@@ -2750,7 +2754,7 @@ a[class*=" rounded-full"] {
 .legal-document ul { margin: 10px 0; padding-left: 22px; list-style: disc; }
 .legal-document li { margin: 6px 0; }
 .legal-document-links { display: flex; flex-wrap: wrap; gap: 18px; margin: 18px 0; }
-.legal-document-links a, .legal-contact a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+.legal-document a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
 .legal-document-links [aria-current="page"] { font-weight: 700; }
 @media print {
   .legal-page { display: block !important; background: white !important; color: black !important; }

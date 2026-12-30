@@ -16,12 +16,16 @@ export function LegalPage({ title, intro, sections }: { title: string; intro: st
       <nav aria-label="Legal documents" className="legal-document-links"><Link href="/privacy" aria-current={title === 'Privacy Policy' ? 'page' : undefined}>Privacy Policy</Link><Link href="/terms" aria-current={title === 'Terms of Use' ? 'page' : undefined}>Terms of Use</Link></nav>
       {sections.map(section => <section key={section.title}>
         <h2 className="font-serif">{section.title}</h2>
-        {section.paragraphs?.[0] && <p>{section.paragraphs[0]}</p>}
+        {section.paragraphs?.[0] && <LegalParagraph text={section.paragraphs[0]} />}
         {section.bullets && <ul>{section.bullets.map(text => <li key={text}>{text}</li>)}</ul>}
-        {section.paragraphs?.slice(1).map(text => <p key={text}>{text}</p>)}
+        {section.paragraphs?.slice(1).map(text => <LegalParagraph key={text} text={text} />)}
       </section>)}
-      <p className="legal-contact"><a href="mailto:contact@orthodle.com">Email contact@orthodle.com</a></p>
     </article>
     <PublicFooter />
   </main>
+}
+
+function LegalParagraph({ text }: { text: string }) {
+  const parts = text.split('contact@orthodle.com')
+  return <p>{parts.map((part, index) => <span key={index}>{index > 0 && <a href="mailto:contact@orthodle.com">contact@orthodle.com</a>}{part}</span>)}</p>
 }

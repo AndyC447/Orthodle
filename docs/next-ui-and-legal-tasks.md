@@ -1,7 +1,9 @@
 # Next UI And Legal Tasks
 
 Queued by the owner after the completed-case layout and compact desktop sizing work.
-These items are not part of that layout release.
+These items are not part of that layout release. Implemented in the following
+support/legal release on December 29, 2026. See `docs/legal-code-audit.md` for
+the factual copy corrections and checks that remain unverified.
 
 ## Tip Page
 
