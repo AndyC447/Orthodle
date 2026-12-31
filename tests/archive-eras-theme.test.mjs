@@ -56,5 +56,7 @@ test('Interviews shares a single gray story banner and left-aligned green sectio
   assert.equal(base('.impact-section-title').color, 'var(--green)')
   assert.equal(base('.impact-snapshot').padding, '0')
   assert.match(read('../app/globals.css'), /\.impact-story-block \+ \.impact-story-block \{ padding-top: 0; border-top: 0; padding-left: 16px; border-left: 1px solid/)
-  assert.equal(base('.impact-public-layout :is(.impact-profile-title, .impact-section-title)').color, 'var(--green)')
+  assert.equal(base('.impact-public-layout :is(.impact-profile-title, .impact-section-title)').color, 'var(--tab-green)')
+  assert.equal(base(':root')['--tab-green'], '#1f6448')
+  assert.match(base('.orthodle-home-tab-active').background, /var\(--tab-green\)/)
 })

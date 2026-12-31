@@ -12,6 +12,7 @@
   --bg: #f4f1ea;
   --ink: #18231c;
   --green: #16392a;
+  --tab-green: #1f6448;
   --green-2: #2f5e49;
   --green-3: #3f6d55;
   --muted: #6f756e;
@@ -1219,7 +1220,7 @@ textarea::placeholder {
   border-color: rgba(24, 75, 54, 0.94) !important;
   background:
     radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.18), transparent 34%),
-    linear-gradient(180deg, var(--green-3), #1f6448 34%, #184f39) !important;
+    linear-gradient(180deg, var(--green-3), var(--tab-green) 34%, #184f39) !important;
   color: #ffffff !important;
   box-shadow:
     0 8px 18px rgba(16, 32, 24, 0.1),
@@ -2352,7 +2353,9 @@ a[class*=" rounded-full"] {
   font-weight: 700;
   letter-spacing: -.015em;
 }
-.impact-public-layout :is(.impact-profile-title, .impact-section-title) { color: var(--green); }
+.impact-public-layout :is(.impact-profile-title, .impact-section-title) { color: var(--tab-green); }
+:root[data-theme="dark"] .impact-public-layout :is(.impact-profile-title, .impact-section-title) { color: var(--green); }
+:root[data-arcade="on"] .impact-public-layout :is(.impact-profile-title, .impact-section-title) { color: var(--arcade-mint); }
 .impact-snapshot, .impact-details {
   margin-top: 18px;
   padding-top: 16px;
