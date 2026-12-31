@@ -3,6 +3,7 @@
 import { AnswerSpecificityField } from '@/components/AnswerSpecificity'
 import { AdminCaseStats } from '@/components/AdminCaseStats'
 import { AdminStreakLeaderboard } from '@/components/AdminStreakLeaderboard'
+import { SupportAnalytics } from '@/components/SupportAnalytics'
 import { QuestionTypeField } from '@/components/QuestionTypeField'
 import { CASE_CATEGORIES, normalizeCaseCategory } from '@/lib/case-category'
 import { normalizeQuestionType, withQuestionType, type QuestionType } from '@/lib/question-type'
@@ -2918,6 +2919,7 @@ export default function AdminPage() {
 
         {showAnalytics && (
           <div className="mt-4 space-y-4">
+            <SupportAnalytics />
             {audienceError && !analyticsSummary && <p role="status" className="text-xs text-[#637268]">Live user counts are unavailable. The report below can still load.</p>}
             {analyticsError && (
               <div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#8a5a2b]">

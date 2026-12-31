@@ -1,8 +1,9 @@
 import { LiveStatNumber } from '@/components/LiveStatNumber'
 import type { ReactNode } from 'react'
-import Link from 'next/link'
+import { SupportTrackedLink } from '@/components/SupportTrackedLink'
 
 type ImpactMetric = { label: string; value: number; cacheKey: string }
+export const IMPACT_CASE_NOTE = 'The patients and details are fictional, and the images come from outside sources credited with each case.'
 
 export function ImpactProfile({ aboutText, metrics, loading, topCities, statsError, children }: {
   aboutText: string
@@ -13,7 +14,7 @@ export function ImpactProfile({ aboutText, metrics, loading, topCities, statsErr
   children?: ReactNode
 }) {
   const paragraphs = aboutText.split(/\n{2,}/).map(text => text.trim()).filter(Boolean)
-  const caseNote = 'The patients and details are fictional, and the images come from outside sources credited with each case.'
+  const caseNote = IMPACT_CASE_NOTE
   const hasStructuredStory = paragraphs.length === 2 && paragraphs[1].includes(caseNote)
   return (
     <article className="impact-profile" aria-labelledby="impact-profile-title">
@@ -68,10 +69,12 @@ export function ImpactProfile({ aboutText, metrics, loading, topCities, statsErr
         <section className="impact-contact" aria-labelledby="impact-contact-title">
           <h2 id="impact-contact-title" className="impact-contact-label">Contact</h2>
           <a href="mailto:contact@orthodle.com">contact@orthodle.com</a>
-          <Link href="/support" className="impact-support-link">Support Orthodle</Link>
+          <div className="impact-support-block">
+            <h3 className="impact-contact-label">Support</h3>
+            <SupportTrackedLink href="/support" className="impact-support-link">Support Orthodle</SupportTrackedLink>
+          </div>
         </section>
       </div>
-      {hasStructuredStory && <aside className="impact-case-note"><p>{caseNote}</p></aside>}
       {children}
     </article>
   )

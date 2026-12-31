@@ -11,8 +11,11 @@ const profile = {}
 const profileCode = ts.transpileModule(readFileSync(new URL('../components/ImpactProfile.tsx', import.meta.url), 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 }).outputText
-new Function('require', 'exports', profileCode)(name => name === '@/components/LiveStatNumber'
-  ? { LiveStatNumber: () => createElement('span', null, '0') } : require(name), profile)
+new Function('require', 'exports', profileCode)(name => {
+  if (name === '@/components/LiveStatNumber') return { LiveStatNumber: () => createElement('span', null, '0') }
+  if (name === '@/components/SupportTrackedLink') return { SupportTrackedLink: ({ children, ...props }) => createElement('a', props, children) }
+  return require(name)
+}, profile)
 const exports = {}
 const code = ts.transpileModule(readFileSync(new URL('../components/PublicImpactPage.tsx', import.meta.url), 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
@@ -70,9 +73,10 @@ test('public ERAS presents a coherent project profile with semantic metrics and 
   assert.ok(html.indexOf('impact-case-note') > html.indexOf('Top user zones'))
   assert.ok(html.indexOf('impact-case-note') > html.indexOf('impact-contact'))
   const profile = readFileSync(new URL('../components/ImpactProfile.tsx', import.meta.url), 'utf8')
-  assert.ok(profile.indexOf('{children}') > profile.indexOf('className="impact-case-note"'))
+  assert.doesNotMatch(profile, /<aside className="impact-case-note"/)
   assert.ok(profile.indexOf('{children}') < profile.indexOf('</article>'))
   const page = readFileSync(new URL('../components/PublicImpactPage.tsx', import.meta.url), 'utf8')
+  assert.ok(page.indexOf('className="impact-case-note"') > page.indexOf("'impact-actions'"))
   assert.match(page, /<ImpactProfile[\s\S]*?<ImpactExamples initialExamples=\{initialExamples\} \/>[\s\S]*?<\/ImpactProfile>/)
   assert.match(html, /<dl class="impact-metrics">/)
   assert.equal((html.match(/class="impact-metric-label"/g) || []).length, 5)
@@ -81,6 +85,7 @@ test('public ERAS presents a coherent project profile with semantic metrics and 
   assert.match(html, /href="mailto:contact@orthodle.com"/)
   assert.match(html, /<a(?=[^>]*href="\/support")(?=[^>]*class="impact-support-link")[^>]*>Support Orthodle<\/a>/)
   assert.ok(html.indexOf('impact-support-link') > html.indexOf('impact-contact'))
+  assert.match(html, /<h3 class="impact-contact-label">Support<\/h3>/)
   assert.match(html, /<section class="impact-contact" aria-labelledby="impact-contact-title">/)
   assert.doesNotMatch(html, /<footer class="impact-contact"/)
   assert.ok(html.indexOf('Live snapshot') < html.indexOf('Top user zones'))

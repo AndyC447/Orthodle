@@ -7,11 +7,13 @@ import { TipJarIllustration } from '@/components/TipJarIllustration'
 import { TipThankYouCelebration } from '@/components/TipThankYouCelebration'
 import { DEFAULT_TIP_CENTS, formatTipAmount, parseTipDollars, restoreTipSelection, TIP_PRESETS, validTipCents } from '@/lib/tip-amount'
 import { dismissTipJar } from '@/lib/tip-dismissal'
+import { useSupportPageView } from '@/lib/support-analytics-client'
 
 const AMOUNT_STORAGE = 'orthodle_tip_amount_v1'
 const CHECKOUT_ERROR = "Checkout didn't open. Please try again."
 
 export function SupportContent({ checkoutReady = false }: { checkoutReady?: boolean }) {
+  useSupportPageView()
   const [preset, setPreset] = useState<number | null>(DEFAULT_TIP_CENTS)
   const [custom, setCustom] = useState('')
   const [restored, setRestored] = useState(false)

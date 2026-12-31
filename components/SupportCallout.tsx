@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { SupportTrackedLink } from '@/components/SupportTrackedLink'
 import { useEffect, useState, type Ref } from 'react'
 import { X } from 'lucide-react'
 import { TipJarIllustration } from '@/components/TipJarIllustration'
@@ -32,6 +32,6 @@ function TipJarCard({ cardRef }: { cardRef?: Ref<HTMLElement> }) {
   return <aside ref={cardRef} className="tip-design tip-jar-card" aria-labelledby="tip-card-heading">
     <TipJarIllustration small />
     <div className="tip-card-copy"><h2 id="tip-card-heading" className="font-serif">Enjoying Orthodle?</h2><p>Built by one med student. Tips help cover hosting costs!</p></div>
-    <div className="tip-card-actions"><Link className="tip-gold-button" href="/support" aria-label="Leave a tip"><span className="tip-card-action-label">Leave a tip</span><span className="tip-card-action-short" aria-hidden="true">Tip</span></Link><button className="tip-not-now" aria-label="Not now" onClick={() => setDismissedAt(dismissTipJar())}><span className="tip-card-action-label">Not now</span><X className="tip-card-dismiss-icon" size={14} aria-hidden="true" /></button></div>
+    <div className="tip-card-actions"><SupportTrackedLink className="tip-gold-button" href="/support" aria-label="Leave a tip"><span className="tip-card-action-label">Leave a tip</span><span className="tip-card-action-short" aria-hidden="true">Tip</span></SupportTrackedLink><button className="tip-not-now" aria-label="Not now" onClick={() => setDismissedAt(dismissTipJar())}><span className="tip-card-action-label">Not now</span><X className="tip-card-dismiss-icon" size={14} aria-hidden="true" /></button></div>
   </aside>
 }

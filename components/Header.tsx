@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { Heart, Mail, Menu, Moon, Sun } from 'lucide-react'
 import { ArcadeModeToggle } from '@/components/ArcadeModeToggle'
 import { DailyEmailDialog } from '@/components/DailyEmailDialog'
+import { SupportTrackedLink } from '@/components/SupportTrackedLink'
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -176,7 +177,7 @@ export function Header() {
 
                 {!pathname.startsWith('/admin') && (
                   <div className="mt-1 border-t pt-1" style={{ borderColor: 'var(--line)' }}>
-                    <Link
+                    <SupportTrackedLink
                       href="/support"
                       onClick={() => setMenuOpen(false)}
                       aria-current={pathname === '/support' ? 'page' : undefined}
@@ -188,7 +189,7 @@ export function Header() {
                     >
                       <span>Support Orthodle</span>
                       <Heart size={15} className="shrink-0" strokeWidth={2} aria-hidden="true" />
-                    </Link>
+                    </SupportTrackedLink>
                   </div>
                 )}
 

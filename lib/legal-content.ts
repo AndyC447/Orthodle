@@ -10,6 +10,7 @@ export const privacySections: LegalSection[] = [
     'When you create a login or profile: your username, securely hashed password, display name, icon, progress and any groups you join.',
     'When you send feedback, submit a case, answer a survey or email us: what you send, associated browser or account identifiers, and your email address if you email us.',
     'When you leave a tip: Stripe holds the transaction and contact information. Orthodle receives the checkout session identifier, amount and payment status to confirm your tip. We never receive your full card number.',
+    'When you follow a support link or view the tip page: we count these interactions using a pseudonymous browser identifier, event type and day. Repeat interactions from the same browser are counted once per event type per day; these are not verified counts of people or payments.',
   ], paragraphs: ['Please do not send us patient information or other health information.'] },
   { title: 'How we use it', bullets: [
     'Run the game, save your progress and show stats and leaderboards.',
