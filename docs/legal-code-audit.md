@@ -40,3 +40,5 @@ Full deletion assurance; historical database/log password verification; actual p
 ## Subsequent Presentation Update
 
 At the owner's request, the Privacy link inside the tip form was removed. Privacy and Terms remain accessible in the shared footer on the support page. New visits start with no amount selected; session-stored choices are used only to restore a canceled checkout amount. The footer now groups its utility links in a compact row, and the Interviews introduction separates purpose, process and fictional-case/image-credit disclosure without removing that disclosure.
+
+The owner subsequently requested both Privacy and Terms directly below the tip submit button. They are now grouped in a centered, evenly spaced checkout legal navigation row; the shared footer links remain available too.

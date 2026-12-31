@@ -2691,6 +2691,9 @@ a[class*=" rounded-full"] {
 .tip-primary-button { display: flex; width: 100%; min-height: 46px; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 10px 16px; border: 1px solid var(--tip-green); border-radius: 16px; color: #fff; font-size: 14px; font-weight: 700; line-height: 1.5; text-align: center; text-decoration: none; }
 .tip-primary-button:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.08); }
 .tip-primary-button:disabled { opacity: .58; }
+.tip-checkout-legal { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 8px; }
+.tip-checkout-legal a { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; color: var(--tip-muted); font-size: 11px; line-height: 1.4; text-decoration: underline; text-underline-offset: 3px; }
+.tip-checkout-legal a:hover { color: var(--tip-ink); }
 .tip-thank-you { border-color: #cbb075; box-shadow: 0 12px 38px rgba(165, 132, 56, .12), inset 0 1px 0 rgba(255, 255, 255, .65); }
 .tip-celebration { position: fixed; inset: 0; z-index: 100; pointer-events: none; overflow: hidden; }
 .tip-celebration-piece { position: absolute; top: -24px; border-radius: 1px; animation: tip-celebration-fall 3s cubic-bezier(.2, .55, .65, 1) both; will-change: transform; }

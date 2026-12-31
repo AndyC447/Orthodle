@@ -37,12 +37,15 @@ test('legal content includes all sections but no unsupported automatic-deletion 
   assert.match(JSON.stringify(exports.termsSections), /do not unlock features/)
 })
 
-test('privacy remains beside collection forms and in the footer, not inside the tip card', () => {
+test('privacy remains beside collection forms and both legal links are centered below checkout', () => {
   for (const path of ['components/DailyEmailDialog.tsx', 'app/page.tsx', 'app/groups/page.tsx', 'components/PublicFooter.tsx']) {
     assert.match(read(path), /href="\/privacy"[^>]*>Privacy</)
   }
   assert.match(read('components/PublicFooter.tsx'), /href="\/terms">Terms</)
-  assert.doesNotMatch(read('components/SupportContent.tsx'), /href="\/privacy"/)
+  const support = read('components/SupportContent.tsx')
+  assert.match(support, /<nav className="tip-checkout-legal"[\s\S]*href="\/privacy">Privacy<\/Link>[\s\S]*href="\/terms">Terms<\/Link>/)
+  assert.ok(support.indexOf('className="tip-checkout-legal"') > support.indexOf('type="submit"'))
+  assert.match(read('app/globals.css'), /\.tip-checkout-legal \{ display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 8px;/)
 })
 
 test('Interviews replaces visible ERAS labels and preserves existing route destinations', () => {

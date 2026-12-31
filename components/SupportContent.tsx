@@ -102,6 +102,10 @@ export function SupportContent({ checkoutReady = false }: { checkoutReady?: bool
           <button type="submit" className="tip-primary-button orthodle-home-tab-active font-serif" disabled={!checkoutReady || opening || confirming}>
             {opening ? 'Opening checkout...' : confirming ? 'Confirming your tip...' : cents !== null ? `Tip ${formatTipAmount(cents)}` : 'Leave a tip'}
           </button>
+          <nav className="tip-checkout-legal" aria-label="Checkout legal information">
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+          </nav>
           {!checkoutReady && <p className="tip-setup-note" role="status">Checkout is being set up. Please check back soon.</p>}
           {error && <p role="alert" className="tip-error">{error}</p>}
         </form>
