@@ -2722,6 +2722,7 @@ a[class*=" rounded-full"] {
 .tip-card-copy h2 { margin: 0 0 3px; font-size: 17px; font-weight: 600; line-height: 1.25; }
 .tip-card-copy p { margin: 0; color: #675735; font-size: 12px; line-height: 1.4; }
 .tip-card-actions { grid-area: actions; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tip-card-action-short, .tip-card-dismiss-icon { display: none; }
 .tip-gold-button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 12px; border: 1px solid #c6a15c; border-radius: 12px; background: var(--tip-gold); color: #4b3819; text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .tip-not-now { min-height: 40px; padding: 8px 6px; border: 0; background: transparent; color: #675735; font-size: 11px; white-space: nowrap; }
 .tip-dismissed { margin-top: 16px; padding: 8px; color: var(--tip-muted); font-size: 13px; text-align: center; }
@@ -2762,11 +2763,15 @@ a[class*=" rounded-full"] {
   .tip-thank-you .tip-donation-copy { grid-column: 2; }
   .tip-amounts { margin-bottom: 10px; }
   .tip-donation-panel .tip-primary-button { margin-top: 10px; }
-  .tip-jar-card { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "jar copy" "jar actions"; column-gap: 10px; row-gap: 2px; padding: 8px 10px; }
-  .tip-jar-art-small { width: 44px; height: 54px; }
-  .tip-card-copy h2 { font-size: 15px; }
-  .tip-card-actions { justify-content: flex-start; }
-  .tip-gold-button, .tip-not-now { min-height: 44px; }
+  .tip-jar-card { grid-template-columns: 28px minmax(0, 1fr) auto; grid-template-areas: "jar copy actions"; column-gap: 8px; padding: 8px 10px; }
+  .tip-jar-art-small { width: 28px; height: 34px; }
+  .tip-card-copy h2 { font-size: 14px; margin-bottom: 2px; }
+  .tip-card-copy p { font-size: 11px; }
+  .tip-card-actions { justify-content: flex-start; flex-wrap: nowrap; gap: 0; }
+  .tip-gold-button, .tip-not-now { min-height: 44px; min-width: 44px; padding: 8px; }
+  .tip-card-action-label { display: none; }
+  .tip-card-action-short { display: inline; }
+  .tip-card-dismiss-icon { display: block; margin: auto; }
 }
 
 .orthodle-privacy-link { display: inline-flex; align-items: center; min-height: 32px; margin-top: 3px; font-size: 11px; line-height: 1.4; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }

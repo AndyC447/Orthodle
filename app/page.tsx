@@ -37,6 +37,7 @@ import { ArchiveCaseActions } from '@/components/ArchiveCaseActions'
 import { HowToPlayDialog } from '@/components/HowToPlayDialog'
 import { PublicFooter } from '@/components/PublicFooter'
 import { SupportCallout } from '@/components/SupportCallout'
+import { answerRevealScrollTop } from '@/lib/answer-reveal-scroll'
 import {
   DEFAULT_LEVEL_TITLES,
   normalizeLevelTitles,
@@ -475,6 +476,7 @@ function PlayPageContent() {
   const suggestionListRef = useRef<HTMLDivElement | null>(null)
   const findingsRef = useRef<HTMLDivElement | null>(null)
   const solvedCardRef = useRef<HTMLDivElement | null>(null)
+  const solvedSupportRef = useRef<HTMLElement | null>(null)
   const solvedAnswerHeroRef = useRef<HTMLDivElement | null>(null)
   const confettiTimeoutRef = useRef<number | null>(null)
   const confettiFrameRef = useRef<number | null>(null)
@@ -2622,13 +2624,17 @@ function PlayPageContent() {
     quickTakeawayScrollAnimationFrameRef.current = window.requestAnimationFrame(step)
   }
 
+  function solvedRevealTargetY() {
+    const header = document.querySelector<HTMLElement>('header.orthodle-public-header')
+    return answerRevealScrollTop(solvedSupportRef.current, solvedAnswerHeroRef.current ?? solvedCardRef.current, window.scrollY, header?.getBoundingClientRect().bottom ?? 0)
+  }
+
   function animateSolvedAnswerRevealScroll(durationMs: number) {
-    const target = solvedAnswerHeroRef.current ?? solvedCardRef.current
+    const target = solvedSupportRef.current ?? solvedAnswerHeroRef.current ?? solvedCardRef.current
     if (!target || typeof window === 'undefined') return
 
-    const revealOffset = window.innerWidth >= 1024 ? 2 : 56
     animateWindowScrollToTrackedTarget(
-      () => Math.max(0, target.getBoundingClientRect().top + window.scrollY - revealOffset),
+      solvedRevealTargetY,
       {
         durationMs,
         settleThreshold: 0.65,
@@ -2637,12 +2643,11 @@ function PlayPageContent() {
   }
 
   function animateQuickTakeawayFollowScroll(durationMs: number) {
-    const target = solvedAnswerHeroRef.current ?? solvedCardRef.current
+    const target = solvedSupportRef.current ?? solvedAnswerHeroRef.current ?? solvedCardRef.current
     if (!target || typeof window === 'undefined') return
 
-    const revealOffset = window.innerWidth >= 1024 ? 2 : 40
     animateWindowScrollToTrackedTarget(
-      () => Math.max(0, target.getBoundingClientRect().top + window.scrollY - revealOffset),
+      solvedRevealTargetY,
       {
         durationMs,
         settleThreshold: 0.55,
@@ -5164,7 +5169,7 @@ function PlayPageContent() {
             </div>
           </div>
 
-          {roundComplete && dailyCase && !isEmbeddedExample && !isAdminPreview && <SupportCallout />}
+          {roundComplete && dailyCase && !isEmbeddedExample && !isAdminPreview && <SupportCallout cardRef={solvedSupportRef} />}
 
           {roundComplete && dailyCase && (
             <div
