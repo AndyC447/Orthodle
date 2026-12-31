@@ -49,8 +49,10 @@ test('unfinished archives use warm beige and calendar tiles omit redundant count
   assert.match(source, /\$\{done\} completed/)
 })
 
-test('Interviews shares a single gray story banner and left-aligned green section headings', () => {
-  assert.equal(base('.impact-story-grid').background, base('.impact-snapshot .impact-metrics').background)
+test('Interviews keeps the gray story banner, unboxed stats and green section headings', () => {
+  assert.equal(base('.impact-story-grid').background, 'color-mix(in srgb, var(--line) 18%, var(--card-strong))')
+  assert.equal(base('.impact-snapshot .impact-metrics').background, 'transparent')
+  assert.equal(base('.impact-snapshot .impact-metrics').border, '0')
   assert.equal(base('.impact-story-block').background, undefined)
   assert.equal(base('.impact-profile-title').color, 'var(--green)')
   assert.equal(base('.impact-section-title').color, 'var(--green)')
