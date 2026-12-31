@@ -161,8 +161,9 @@ export function PublicImpactPage({ adminMode = false, initialExamples = null }: 
         {!adminMode ? (
           <div className="impact-public-layout">
             <ImpactProfile aboutText={aboutText} metrics={statCards} loading={loading || !loadedMetrics}
-              topCities={displayedTopCities} statsError={statsError} />
-            <ImpactExamples initialExamples={initialExamples} />
+              topCities={displayedTopCities} statsError={statsError}>
+              <ImpactExamples initialExamples={initialExamples} />
+            </ImpactProfile>
           </div>
         ) : (
         <div className="rounded-[28px] border border-[#e7e1d6] bg-white px-3 py-4 shadow-[0_14px_34px_rgba(16,32,24,0.06)] sm:px-7 sm:py-7">

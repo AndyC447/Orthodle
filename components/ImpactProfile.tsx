@@ -1,13 +1,15 @@
 import { LiveStatNumber } from '@/components/LiveStatNumber'
+import type { ReactNode } from 'react'
 
 type ImpactMetric = { label: string; value: number; cacheKey: string }
 
-export function ImpactProfile({ aboutText, metrics, loading, topCities, statsError }: {
+export function ImpactProfile({ aboutText, metrics, loading, topCities, statsError, children }: {
   aboutText: string
   metrics: ImpactMetric[]
   loading: boolean
   topCities: string[]
   statsError: boolean
+  children?: ReactNode
 }) {
   const paragraphs = aboutText.split(/\n{2,}/).map(text => text.trim()).filter(Boolean)
   const caseNote = 'The patients and details are fictional, and the images come from outside sources credited with each case.'
@@ -28,7 +30,6 @@ export function ImpactProfile({ aboutText, metrics, loading, topCities, statsErr
               <p>{paragraphs[2].replace(caseNote, '').replace(/\s{2,}/g, ' ').trim()}</p>
             </section>
           </div>
-          <aside className="impact-case-note"><p>{caseNote}</p></aside>
         </> : <div className="impact-copy">
           {paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
         </div>}
@@ -69,6 +70,8 @@ export function ImpactProfile({ aboutText, metrics, loading, topCities, statsErr
           <a href="mailto:contact@orthodle.com">contact@orthodle.com</a>
         </footer>
       </div>
+      {hasStructuredStory && <aside className="impact-case-note"><p>{caseNote}</p></aside>}
+      {children}
     </article>
   )
 }
