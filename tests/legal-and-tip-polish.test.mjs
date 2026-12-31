@@ -60,7 +60,7 @@ test('public introduction, metadata, footer and legal pages omit institutional r
   for (const path of ['components/PublicImpactPage.tsx', 'components/PublicFooter.tsx', 'app/impact/page.tsx', 'lib/legal-content.ts', 'app/privacy/page.tsx', 'app/terms/page.tsx']) {
     assert.doesNotMatch(read(path), /ucla|geffen/i)
   }
-  assert.match(read('components/PublicImpactPage.tsx'), /I am a fourth-year medical student applying into Orthopedic Surgery\./)
+  assert.doesNotMatch(read('components/PublicImpactPage.tsx'), /I am a fourth-year medical student applying into Orthopedic Surgery\./)
   assert.match(read('components/PublicFooter.tsx'), /Not medical advice\./)
   assert.match(read('lib/legal-content.ts'), /Orthodle is an independent project\./)
 })

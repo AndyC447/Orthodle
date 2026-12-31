@@ -61,7 +61,7 @@ test('admin ERAS editor retains the original design with Arcade mode enabled glo
 test('public ERAS presents a coherent project profile with semantic metrics and ordered geography', () => {
   const html = renderToStaticMarkup(createElement(exports.PublicImpactPage))
   assert.match(html, /<h1[^>]*>About Orthodle<\/h1>/)
-  assert.match(html, /impact-profile-lead/)
+  assert.doesNotMatch(html, /I am a fourth-year medical student|impact-profile-lead/)
   assert.match(html, /impact-story-grid impact-copy/)
   assert.match(html, /Why I built it/)
   assert.match(html, /How cases take shape/)
@@ -79,6 +79,8 @@ test('public ERAS presents a coherent project profile with semantic metrics and 
   assert.equal((html.match(/class="impact-metric-value font-serif"/g) || []).length, 5)
   assert.equal((html.match(/class="impact-city-rank font-serif"/g) || []).length, 6)
   assert.match(html, /href="mailto:contact@orthodle.com"/)
+  assert.match(html, /<a(?=[^>]*href="\/support")(?=[^>]*class="impact-support-link")[^>]*>Support Orthodle<\/a>/)
+  assert.ok(html.indexOf('impact-support-link') > html.indexOf('impact-contact'))
   assert.ok(html.indexOf('Live snapshot') < html.indexOf('Top user zones'))
   assert.ok(html.indexOf('Top user zones') < html.indexOf('impact-contact'))
   assert.match(html, /<div class="impact-details"><section class="impact-geography"/)

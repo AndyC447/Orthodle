@@ -1,5 +1,6 @@
 import { LiveStatNumber } from '@/components/LiveStatNumber'
 import type { ReactNode } from 'react'
+import Link from 'next/link'
 
 type ImpactMetric = { label: string; value: number; cacheKey: string }
 
@@ -13,21 +14,20 @@ export function ImpactProfile({ aboutText, metrics, loading, topCities, statsErr
 }) {
   const paragraphs = aboutText.split(/\n{2,}/).map(text => text.trim()).filter(Boolean)
   const caseNote = 'The patients and details are fictional, and the images come from outside sources credited with each case.'
-  const hasStructuredStory = paragraphs.length === 3 && paragraphs[2].includes(caseNote)
+  const hasStructuredStory = paragraphs.length === 2 && paragraphs[1].includes(caseNote)
   return (
     <article className="impact-profile" aria-labelledby="impact-profile-title">
       <div className="impact-introduction">
         <h1 id="impact-profile-title" className="impact-profile-title font-serif">About Orthodle</h1>
         {hasStructuredStory ? <>
-          <p className="impact-profile-lead font-serif">{paragraphs[0]}</p>
           <div className="impact-story-grid impact-copy">
             <section className="impact-story-block">
               <h2 className="impact-story-label">Why I built it</h2>
-              <p>{paragraphs[1]}</p>
+              <p>{paragraphs[0]}</p>
             </section>
             <section className="impact-story-block">
               <h2 className="impact-story-label">How cases take shape</h2>
-              <p>{paragraphs[2].replace(caseNote, '').replace(/\s{2,}/g, ' ').trim()}</p>
+              <p>{paragraphs[1].replace(caseNote, '').replace(/\s{2,}/g, ' ').trim()}</p>
             </section>
           </div>
         </> : <div className="impact-copy">
@@ -68,6 +68,7 @@ export function ImpactProfile({ aboutText, metrics, loading, topCities, statsErr
         <footer className="impact-contact">
           <h2 className="impact-contact-label">Contact</h2>
           <a href="mailto:contact@orthodle.com">contact@orthodle.com</a>
+          <Link href="/support" className="impact-support-link">Support Orthodle</Link>
         </footer>
       </div>
       {hasStructuredStory && <aside className="impact-case-note"><p>{caseNote}</p></aside>}
