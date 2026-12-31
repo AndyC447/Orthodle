@@ -76,6 +76,7 @@ export function ImpactProfile({ aboutText, metrics, loading, topCities, statsErr
         </section>
       </div>
       {children}
+      {hasStructuredStory && <aside className="impact-case-note"><p>{caseNote}</p></aside>}
     </article>
   )
 }

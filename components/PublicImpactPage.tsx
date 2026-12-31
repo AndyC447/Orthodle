@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { RefreshCw } from 'lucide-react'
 import type { ExampleSnapshot } from '@/lib/impact-examples'
 import { ImpactExamples } from '@/components/ImpactExamples'
-import { ImpactProfile, IMPACT_CASE_NOTE } from '@/components/ImpactProfile'
+import { ImpactProfile } from '@/components/ImpactProfile'
 import { useImpactStats, type ImpactStats } from '@/hooks/useImpactStats'
 import { Header } from '@/components/Header'
 import { LiveStatNumber } from '@/components/LiveStatNumber'
@@ -320,7 +320,6 @@ export function PublicImpactPage({ adminMode = false, initialExamples = null }: 
             Browse archive
           </Link>
         </div>
-        {!adminMode && <aside className="impact-case-note"><p>{IMPACT_CASE_NOTE}</p></aside>}
       </section>
 
       </SectionSwipeContent>
