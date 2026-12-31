@@ -1,6 +1,6 @@
 'use client'
 
-import Link, { useLinkStatus } from 'next/link'
+import Link from 'next/link'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useSectionSwipe } from '@/hooks/useSectionSwipe'
 import { useSectionPreview } from '@/components/SectionPreviewContext'
@@ -40,10 +40,9 @@ export function SectionNavigation({ active }: { active: string }) {
 }
 
 function SectionLinkProgress({ progress }: { progress: number }) {
-  const { pending } = useLinkStatus()
-  return <span aria-hidden="true" className={`pointer-events-none absolute bottom-1 left-3 right-3 h-[2px] overflow-hidden rounded-full ${pending ? 'bg-[#1f6448]/15' : ''}`}>
-    <span className={`block h-full origin-left rounded-full bg-[#1f6448] ${pending ? 'orthodle-section-link-loading' : ''}`}
-      style={pending ? undefined : { transform: `scaleX(${progress})` }} />
+  return <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-3 right-3 h-[2px] overflow-hidden rounded-full">
+    <span className="block h-full origin-left rounded-full bg-[#1f6448]"
+      style={{ transform: `scaleX(${progress})` }} />
   </span>
 }
 

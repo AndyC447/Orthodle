@@ -7,6 +7,12 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 const require = createRequire(import.meta.url)
+test('tab clicks have no animated loading bar while swipe progress remains available', () => {
+  const source = readFileSync(new URL('../components/SectionNavigation.tsx', import.meta.url), 'utf8')
+  assert.doesNotMatch(source, /useLinkStatus|orthodle-section-link-loading/)
+  assert.match(source, /transform: `scaleX\(\$\{progress\}\)`/)
+  assert.match(source, /href: '\/impact', label: 'Interviews'/)
+})
 const exports = {}
 const code = ts.transpileModule(readFileSync(new URL('../components/SectionNavigation.tsx', import.meta.url), 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },

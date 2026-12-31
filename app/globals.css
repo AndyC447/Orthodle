@@ -1227,15 +1227,6 @@ textarea::placeholder {
     inset 0 -1px 0 var(--button-bottom-shadow);
 }
 
-@keyframes orthodle-section-link-loading {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(250%); }
-}
-.orthodle-section-link-loading {
-  width: 40%;
-  animation: orthodle-section-link-loading 850ms ease-in-out infinite;
-}
-
 .orthodle-primary-button {
   min-height: 40px;
   border-radius: 12px;
