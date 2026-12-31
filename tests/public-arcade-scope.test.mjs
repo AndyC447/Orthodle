@@ -81,6 +81,8 @@ test('public ERAS presents a coherent project profile with semantic metrics and 
   assert.match(html, /href="mailto:contact@orthodle.com"/)
   assert.match(html, /<a(?=[^>]*href="\/support")(?=[^>]*class="impact-support-link")[^>]*>Support Orthodle<\/a>/)
   assert.ok(html.indexOf('impact-support-link') > html.indexOf('impact-contact'))
+  assert.match(html, /<section class="impact-contact" aria-labelledby="impact-contact-title">/)
+  assert.doesNotMatch(html, /<footer class="impact-contact"/)
   assert.ok(html.indexOf('Live snapshot') < html.indexOf('Top user zones'))
   assert.ok(html.indexOf('Top user zones') < html.indexOf('impact-contact'))
   assert.match(html, /<div class="impact-details"><section class="impact-geography"/)

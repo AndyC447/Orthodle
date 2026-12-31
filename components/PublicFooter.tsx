@@ -5,7 +5,7 @@ export function PublicFooter() {
   return (
     <footer className="public-footer mx-auto w-full max-w-4xl shrink-0">
       <div className="public-footer-disclaimer">
-        For education and entertainment. <Link href="/admin" className="footer-admin-shortcut">Not medical advice.</Link>
+        For education and entertainment. Not medical <Link href="/admin" className="footer-admin-shortcut">advice</Link>.
       </div>
       <div className="public-footer-links">
         <SupportFooterLink />

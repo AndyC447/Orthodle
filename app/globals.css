@@ -2782,6 +2782,7 @@ a[class*=" rounded-full"] {
 
 .orthodle-privacy-link { display: inline-flex; align-items: center; min-height: 32px; margin-top: 3px; font-size: 11px; line-height: 1.4; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .orthodle-privacy-link:hover { color: var(--ink); }
+.orthodle-home-feedback-input, .orthodle-home-feedback-input::placeholder { text-align: center; }
 .footer-admin-shortcut { color: inherit; text-decoration: none; }
 .footer-admin-shortcut:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .legal-document { color: var(--ink); font-size: 15px; line-height: 1.75; overflow-wrap: anywhere; }

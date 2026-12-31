@@ -361,9 +361,11 @@
   background: repeating-linear-gradient(0deg, transparent 0 3px, #5ce5cb06 3px 4px), var(--arcade-navy) !important;
 }
 :root[data-arcade="on"] .bone-arcade[data-arcade-surface] .archive-swatch.archive-available {
-  background: var(--arcade-yellow);
-  border-color: var(--arcade-yellow);
+  background: #302c23 !important;
+  border-color: #887451 !important;
 }
+:root[data-arcade="on"] .bone-arcade[data-arcade-surface] .archive-available { background: #302c23 !important; color: #eadbc0 !important; }
+:root[data-arcade="on"] .bone-arcade[data-arcade-surface] .archive-available:not(.archive-day-selected) { border-color: #887451 !important; }
 :root[data-arcade="on"] .bone-arcade[data-arcade-surface] .archive-swatch.archive-completed {
   background: var(--arcade-mint);
   border-color: var(--arcade-mint);

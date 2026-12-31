@@ -38,7 +38,7 @@ test('legal content includes all sections but no unsupported automatic-deletion 
 })
 
 test('privacy remains beside collection forms and both legal links are centered below checkout', () => {
-  for (const path of ['components/DailyEmailDialog.tsx', 'app/page.tsx', 'app/groups/page.tsx', 'components/PublicFooter.tsx']) {
+  for (const path of ['components/DailyEmailDialog.tsx', 'app/groups/page.tsx', 'components/PublicFooter.tsx']) {
     assert.match(read(path), /href="\/privacy"[^>]*>Privacy</)
   }
   assert.match(read('components/PublicFooter.tsx'), /href="\/terms">Terms</)
@@ -61,7 +61,7 @@ test('public introduction, metadata, footer and legal pages omit institutional r
     assert.doesNotMatch(read(path), /ucla|geffen/i)
   }
   assert.doesNotMatch(read('components/PublicImpactPage.tsx'), /I am a fourth-year medical student applying into Orthopedic Surgery\./)
-  assert.match(read('components/PublicFooter.tsx'), /Not medical advice\./)
+  assert.match(read('components/PublicFooter.tsx'), /Not medical <Link[^>]*>advice<\/Link>\./)
   assert.match(read('lib/legal-content.ts'), /Orthodle is an independent project\./)
 })
 

@@ -65,11 +65,11 @@ export function ImpactProfile({ aboutText, metrics, loading, topCities, statsErr
           </ol>
         </section>
 
-        <footer className="impact-contact">
-          <h2 className="impact-contact-label">Contact</h2>
+        <section className="impact-contact" aria-labelledby="impact-contact-title">
+          <h2 id="impact-contact-title" className="impact-contact-label">Contact</h2>
           <a href="mailto:contact@orthodle.com">contact@orthodle.com</a>
           <Link href="/support" className="impact-support-link">Support Orthodle</Link>
-        </footer>
+        </section>
       </div>
       {hasStructuredStory && <aside className="impact-case-note"><p>{caseNote}</p></aside>}
       {children}

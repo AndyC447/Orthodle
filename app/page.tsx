@@ -5354,7 +5354,6 @@ function PlayPageContent() {
                             {isSavingFeedback ? 'Sending...' : 'Send'}
                           </button>
                         </div>
-                        <Link href="/privacy" className="orthodle-privacy-link">Privacy</Link>
                         {feedbackStatus && (
                           <p className="mt-2 text-center text-[11.5px] leading-4 text-[#637268]">{feedbackStatus}</p>
                         )}

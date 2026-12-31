@@ -105,10 +105,10 @@ test('similar-case and share buttons share their dimensions and compact tip layo
 
 test('the footer restores the advice shortcut without an admin label and keeps support independent of dismissal', () => {
   const footer = read('../components/PublicFooter.tsx')
-  assert.match(footer, /href="\/admin" className="footer-admin-shortcut">Not medical advice\./)
+  assert.match(footer, /Not medical <Link href="\/admin" className="footer-admin-shortcut">advice<\/Link>\./)
   assert.doesNotMatch(footer, />Admin</)
   assert.match(footer, /<SupportFooterLink \/>/)
-  assert.ok(footer.indexOf('<SupportFooterLink />') > footer.indexOf('Not medical advice.'))
+  assert.ok(footer.indexOf('<SupportFooterLink />') > footer.indexOf('footer-admin-shortcut'))
   assert.ok(footer.indexOf('<SupportFooterLink />') < footer.indexOf('mailto:contact@orthodle.com'))
   const link = read('../components/SupportFooterLink.tsx')
   assert.match(link, /useTipCheckoutReady/)
