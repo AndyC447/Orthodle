@@ -38,3 +38,13 @@ test('the profile has no green accent border and the archive action stays compac
   assert.match(read('../app/archive/page.tsx'), /orthodle-primary-button archive-surprise/)
   assert.equal(base('.archive-calendar-page .public-page-shell')['padding-top'], '0')
 })
+
+test('unfinished archives use warm beige and calendar tiles omit redundant counts', () => {
+  const source = read('../app/archive/page.tsx')
+  assert.equal(base('.archive-available').background, '#f4eddf')
+  assert.equal(base(':root[data-theme="dark"] .archive-available').background, '#342f24')
+  assert.doesNotMatch(source, /\{dayCases\.length\} case|\$\{done\}\/\$\{dayCases\.length\}/)
+  assert.match(source, /\{allDone && <span aria-hidden="true"/)
+  assert.match(source, /aria-label=\{`\$\{formatDate\(date\)\}:/)
+  assert.match(source, /\$\{done\} completed/)
+})

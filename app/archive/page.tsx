@@ -276,7 +276,7 @@ export default function ArchivePage() {
                   onClick={() => setSelectedDate(date)}
                   className={`archive-day ${!dayCases.length ? 'archive-empty' : allDone ? 'archive-completed' : 'archive-available'} ${date === activeDate ? 'archive-day-selected' : ''}`}>
                   <span className="text-sm font-bold sm:text-lg">{index+1}</span>
-                  {dayCases.length > 0 && <><span className="hidden text-xs sm:block">{dayCases.length} case{dayCases.length === 1 ? '' : 's'}</span><span className="text-[9px] sm:text-[11px]">{allDone ? '✓' : `${done}/${dayCases.length}`}<span className="hidden sm:inline"> {allDone ? 'Done' : 'done'}</span></span></>}
+                  {allDone && <span aria-hidden="true" className="text-[11px]">✓</span>}
                 </button>
               })}
             </div>
